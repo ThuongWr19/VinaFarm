@@ -1,0 +1,301 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root {
+  --main: #6DD400; 
+  --sub: #4D4D4D;
+  --background: #FFFFFF;
+  --warning: #FFC107;
+  --error: #F44336;
+  --more: #2196F3;
+  --font-size-base: clamp(1rem, 0.5vw + 0.8rem, 1.125rem);
+  --font-size-sm: clamp(0.875rem, 0.5vw + 0.7rem, 1rem);
+  --font-size-lg: clamp(1.125rem, 0.5vw + 0.9rem, 1.25rem);
+  --font-size-h2: clamp(1.5rem, 1vw + 1.2rem, 2rem);
+  --font-size-h1: clamp(1.8rem, 2vw + 1.5rem, 2.5rem);
+}
+
+* {
+    font-family: "Roboto", sans-serif;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-size: var(--font-size-base);
+    color: var(--sub);
+    /* background: #6DD400;
+    background: linear-gradient(136deg,rgba(109, 212, 0, 0.5) 0%, rgba(255, 255, 255, 0.18) 42%); */
+}
+
+p {
+    font-size: var(--font-size-lg);
+    line-height: 1.6;
+}
+
+h1 {
+    font-size: var(--font-size-h1);
+    color: var(--main);
+}
+
+h2 {
+    font-size: var(--font-size-h2);
+    color: var(--main);
+}
+
+h3, h4 {
+    font-size: var(--font-size-lg);
+    color: var(--main);
+}
+
+small {
+    font-size: var(--font-size-sm);
+}
+
+a {
+    color: var(--more);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+header{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: var(--background);
+}
+
+header #nav {
+    display: flex;
+    justify-content: space-around;
+    list-style: none;
+    align-items: center;
+    padding: 10px 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    flex-wrap: wrap;
+}
+
+header #nav #logo a p{
+    font-size: 2rem;
+}
+header #nav #logo a{
+    display: flex;
+    align-items: center;
+    color: var(--main);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+header #nav #logo img {
+    width: 3rem;
+    height: 3.3rem;
+    margin-right: 10px;
+}
+
+header #nav #right {
+    display: flex;
+    gap: 50px;
+}
+
+header #nav #right a {
+    color: var(--sub);
+    font-weight: 500;
+    transition: all ease-in-out 0.2s;
+}
+
+header #nav #right a:hover {
+    color: var(--main);
+    text-decoration: none;
+}
+
+main {
+    margin: auto;
+}
+
+
+main #introduce{
+    margin-bottom: 15rem;
+    margin-top: 10rem;
+}
+main #introduce,
+main #tinhnang #chung {
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+}
+
+main #introduce #text,
+main #tinhnang #chung #text {
+    width: 30%;
+    min-width: 300px;
+}
+
+main #introduce #text h1,
+main #tinhnang #chung #text h1 {
+    text-transform: uppercase;
+    margin-bottom: 15px;
+    font-weight: 900;
+}
+
+main #introduce #img img,
+main #tinhnang #chung #img img {
+    width: 100%;
+    max-width: 400px;
+    height: 300px;
+    object-fit: cover;
+    border: 1px solid var(--sub);
+    border-radius: 10px;
+}
+
+main #tinhnang > h1 {
+    text-align: center;
+    margin-top: 120px;
+    margin-bottom: 7rem;
+    font-size: 4rem;
+}
+
+main #tinhnang #chung {
+    margin-bottom: 120px;
+}
+
+main #tinhnang #chung:nth-child(even) {
+    flex-direction: row-reverse;
+}
+
+main #sign-in {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 8rem;
+    padding-bottom: 3rem;
+}
+
+main #sign-in > div {
+    border: 1px solid var(--sub);
+    padding: 40px 60px;
+    border-radius: 10px;
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+}
+
+main #sign-in h1 {
+    margin-bottom: 40px;
+}
+
+main #sign-in form {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 10px;
+    margin-bottom: 40px;
+}
+
+main #sign-in form label {
+    color: var(--main);
+    font-weight: 500;
+    font-size: var(--font-size-sm);
+}
+
+main #sign-in form input[type="text"],
+main #sign-in form input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: var(--font-size-base);
+}
+
+main #sign-in form input[type="submit"] {
+    color: var(--sub);
+    background-color: var(--background);
+    border: 1px solid var(--main);
+    border-radius: 15px;
+    margin-top: 10px;
+    padding: 12px;
+    font-size: var(--font-size-base);
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+main #sign-in form input[type="submit"]:hover {
+    background-color: var(--main);
+    color: var(--background);
+}
+
+main #sign-in #more a {
+    color: var(--main);
+    font-weight: bold;
+}
+
+main #sign-up {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 7rem;
+    padding-bottom: 2rem;
+}
+
+main #sign-up > div {
+    border: 1px solid var(--sub);
+    padding: 20px 50px;
+    border-radius: 10px;
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+}
+
+main #sign-up h1 {
+    margin-bottom: 30px;
+}
+
+main #sign-up form {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 10px;
+    margin-bottom: 40px;
+}
+
+main #sign-up form label {
+    color: var(--main);
+    font-weight: 500;
+    font-size: var(--font-size-sm);
+}
+
+main #sign-up form input[type="text"],
+main #sign-up form input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: var(--font-size-base);
+}
+
+main #sign-up form input[type="submit"] {
+    color: var(--sub);
+    background-color: var(--background);
+    border: 1px solid var(--main);
+    border-radius: 15px;
+    margin-top: 10px;
+    padding: 12px;
+    font-size: var(--font-size-base);
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+main #sign-up form input[type="submit"]:hover {
+    background-color: var(--main);
+    color: var(--background);
+}
+
+main #sign-up #more a {
+    color: var(--main);
+    font-weight: bold;
+}

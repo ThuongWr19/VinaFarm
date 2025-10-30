@@ -4,6 +4,7 @@
 
     RewriteCond %{REQUEST_URI} ^/VinaFarm/public/
     RewriteRule ^ - [L]
+    ErrorDocument 404 /public/index.php
 
     RewriteRule ^(.*)$ public/$1 [L,QSA]
 </IfModule>

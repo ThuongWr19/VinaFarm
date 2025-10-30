@@ -1,12 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VinaFarm</title>
-    <link rel="Logo" href="./assets/favicon.ico" type="image/x-icon">
-</head>
-<body>
-    dsadsa
-</body>
-</html>
+<?php
+
+$page = $_GET['page'] ?? 'home';
+switch ($page) {
+    case 'login':
+        require_once __DIR__ . '/../templates/login.php';
+        break;
+    case 'register':
+        require_once __DIR__ . '/../templates/register.php';
+        break;
+    case 'home':
+    default:
+        require_once __DIR__ . '/../templates/home.php';
+        break;
+}
+
+?>
