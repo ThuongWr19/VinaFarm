@@ -8,7 +8,7 @@ require_once __DIR__ . '/layouts/header.php';
                 
                 <?php display_flash_message(); ?>
 
-                <form action="index.php?page=register_submit" method="POST">
+                <form action="index.php?action=register_submit" method="POST">
                     <label for="username">Tên đăng nhập:</label>
                     <input type="text" name="username" id="username" required>
                     
@@ -21,7 +21,7 @@ require_once __DIR__ . '/layouts/header.php';
                     <input type="submit" value="Đăng ký">
                 </form>  
                 <div id="more">
-                    <a href="index.php?page=login">Đăng nhập</a>
+                    <a href="index.php?action=login" class="link">Đăng nhập</a>
                 </div>
             </div>
         </div>

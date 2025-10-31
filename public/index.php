@@ -17,9 +17,9 @@ require_once __DIR__ . '/../auth.php';
 require_once __DIR__ . '/../function.php';
 
 $pdo = getDBConnection();
-$page = $_GET['page'] ?? 'home';
+$action = $_GET['action'] ?? 'home';
 
-switch ($page) {
+switch ($action) {
     case 'login':
         require_once __DIR__ . '/../templates/login.php';
         break;
@@ -27,7 +27,7 @@ switch ($page) {
         require_once __DIR__ . '/../templates/register.php';
         break;
     
-    case 'quanly':
+    case 'manager':
         if (!is_logged_in()) {
              set_flash_message('error', 'Bạn phải đăng nhập để xem trang này!');
              redirect('/index.php?page=login');

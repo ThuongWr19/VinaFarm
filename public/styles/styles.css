@@ -1,13 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 
 :root {
+  --main: #4D5C3C; 
+  --sub: #39422f;
+  --dark: #131f24;
+  --background: #F7EEE5;
+  --warning: #FFC107;
+  --error: #F44336;
+  --more: #2196F3;
+  /* --main: #6DD400; 
   --main: #6DD400; 
   --sub: #4D4D4D;
   --dark: #131f24;
   --background: #FFFFFF;
   --warning: #FFC107;
   --error: #F44336;
-  --more: #2196F3;
+  --more: #2196F3; */
   --font-size-base: clamp(1rem, 0.5vw + 0.8rem, 1.125rem);
   --font-size-sm: clamp(0.875rem, 0.5vw + 0.7rem, 1rem);
   --font-size-lg: clamp(1.125rem, 0.5vw + 0.9rem, 1.25rem);
@@ -25,6 +33,7 @@
 body {
     font-size: var(--font-size-base);
     color: var(--sub);
+    background-color: var(--background);
 }
 
 p {
@@ -56,16 +65,46 @@ a {
     text-decoration: none;
 }
 
-a:hover {
-    text-decoration: underline;
+.link {
+  position: relative;
+  color: inherit;
+  transition: color 0.2s ease;
 }
+
+.link::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  background-color: var(--background);
+  transform: scaleX(0);
+  transform-origin: bottom left;
+  transition: transform 0.2s ease-out;
+}
+
+.link:hover {
+  color: var(--background);
+}
+
+.link:hover::after {
+  transform: scaleX(1);
+}
+
 
 header{
     position: fixed;
     top: 0;
     left: 0;
+    background: rgba(54, 67, 39, 0.7);
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(9.5px);
+    -webkit-backdrop-filter: blur(9.5px);
     width: 100%;
-    background-color: var(--background);
 }
 
 header #nav {
@@ -76,6 +115,7 @@ header #nav {
     padding: 10px 5px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     flex-wrap: wrap;
+    gap: 14rem;
 }
 
 #sidebar #top a p,
@@ -87,7 +127,7 @@ header #nav #logo a p{
 header #nav #logo a{
     display: flex;
     align-items: center;
-    color: var(--main);
+    color: var(--background);
     font-weight: bold;
     text-decoration: none;
 }
@@ -105,13 +145,13 @@ header #nav #right {
 }
 
 header #nav #right a {
-    color: var(--sub);
+    color: var(--background);
     font-weight: 500;
     transition: all ease-in-out 0.2s;
 }
 
 header #nav #right a:hover {
-    color: var(--main);
+    color: var(--background);
     text-decoration: none;
 }
 
@@ -150,8 +190,9 @@ main #tinhnang #chung #img img {
     max-width: 400px;
     height: 300px;
     object-fit: cover;
-    border: 1px solid var(--sub);
     border-radius: 10px;
+    -webkit-box-shadow: 11px 12px 27px -3px #000000; 
+box-shadow: 11px 12px 27px -3px #000000;
 }
 
 main #tinhnang > h1 {
@@ -291,23 +332,29 @@ main #sign-up #more a {
     display: grid;
     grid-template-columns: 250px 1fr;
     width: 100%;
+    gap: 10px;
 }
 
 #sidebar{
-    border: 1px solid var(--dark);
     height: 100vh;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-content: center;
     padding: 20px;
+    background-color: var(--main);
+    border-bottom-right-radius: 10px;
+    border-top-right-radius: 10px;    
+    -webkit-box-shadow: 11px 12px 27px -3px #000000; 
+box-shadow: 11px 12px 27px -3px #000000;
 }
+
 
 #sidebar #top{
     display: flex;
     flex-direction: column;
     padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--dark);
+    border-bottom: 1px solid var(--background);
 }
 
 #sidebar #top #farm {
@@ -316,7 +363,9 @@ main #sign-up #more a {
     font-size: 1rem;
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
+    width: 100%;
 }
+
 
 ul{
     list-style-type: none;
@@ -329,7 +378,7 @@ ul{
 
 #sidebar #account a,
 #sidebar #manager a{
-    color: var(--sub);
+    color: var(--background);
 }
 
 #content{

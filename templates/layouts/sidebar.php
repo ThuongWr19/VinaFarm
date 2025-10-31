@@ -4,12 +4,16 @@
             <img src="./assets/logo.png" alt="logo">
             <p>VinaFarm</p>
         </a>
-        <select name="farm-id" id="farm">
-            <option value="1">Farm 1</option>
-            <option value="2">Farm 2</option>
-            <option value="3">Farm 3</option>
-            <option value="4">Farm 4</option>
-        </select>
+        <form id="farm_select_form" action="index.php?action=manager" method="GET">
+            <input type="hidden" name="action" value="manager">
+            <select name="farm_id" onchange="this.form.submit();" id="farm">
+                <option value="">Chọn nông trại</option>
+                <option value="1">Farm 1</option>
+                <option value="2">Farm 2</option>
+                <option value="3">Farm 3</option>
+                <option value="4">Farm 4</option>
+            </select>
+        </form>
     </div>
     <div id="manager">
         <ul>
