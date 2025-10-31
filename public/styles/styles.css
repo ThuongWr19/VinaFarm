@@ -3,6 +3,7 @@
 :root {
   --main: #6DD400; 
   --sub: #4D4D4D;
+  --dark: #131f24;
   --background: #FFFFFF;
   --warning: #FFC107;
   --error: #F44336;
@@ -24,8 +25,6 @@
 body {
     font-size: var(--font-size-base);
     color: var(--sub);
-    /* background: #6DD400;
-    background: linear-gradient(136deg,rgba(109, 212, 0, 0.5) 0%, rgba(255, 255, 255, 0.18) 42%); */
 }
 
 p {
@@ -79,9 +78,12 @@ header #nav {
     flex-wrap: wrap;
 }
 
+#sidebar #top a p,
 header #nav #logo a p{
     font-size: 2rem;
 }
+
+#sidebar #top a,
 header #nav #logo a{
     display: flex;
     align-items: center;
@@ -90,6 +92,7 @@ header #nav #logo a{
     text-decoration: none;
 }
 
+#sidebar #top a img,
 header #nav #logo img {
     width: 3rem;
     height: 3.3rem;
@@ -166,94 +169,51 @@ main #tinhnang #chung:nth-child(even) {
     flex-direction: row-reverse;
 }
 
-main #sign-in {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 8rem;
-    padding-bottom: 3rem;
-}
-
-main #sign-in > div {
-    border: 1px solid var(--sub);
-    padding: 40px 60px;
-    border-radius: 10px;
-    text-align: center;
-    max-width: 400px;
-    width: 100%;
-}
-
-main #sign-in h1 {
-    margin-bottom: 40px;
-}
-
-main #sign-in form {
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-    gap: 10px;
-    margin-bottom: 40px;
-}
-
-main #sign-in form label {
-    color: var(--main);
-    font-weight: 500;
-    font-size: var(--font-size-sm);
-}
-
-main #sign-in form input[type="text"],
-main #sign-in form input[type="password"] {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    font-size: var(--font-size-base);
-}
-
-main #sign-in form input[type="submit"] {
-    color: var(--sub);
-    background-color: var(--background);
-    border: 1px solid var(--main);
-    border-radius: 15px;
-    margin-top: 10px;
-    padding: 12px;
-    font-size: var(--font-size-base);
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.3s, color 0.3s;
-}
-
-main #sign-in form input[type="submit"]:hover {
-    background-color: var(--main);
-    color: var(--background);
-}
-
-main #sign-in #more a {
-    color: var(--main);
-    font-weight: bold;
-}
-
+main #sign-in,
 main #sign-up {
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+main #sign-in {
+    margin-top: 8rem;
+    padding-bottom: 3rem;
+}
+
+main #sign-up {
     margin-top: 7rem;
     padding-bottom: 2rem;
 }
 
+main #sign-in > div,
 main #sign-up > div {
     border: 1px solid var(--sub);
-    padding: 20px 50px;
     border-radius: 10px;
     text-align: center;
     max-width: 400px;
     width: 100%;
 }
 
+main #sign-in > div {
+    padding: 40px 60px;
+}
+
+main #sign-up > div {
+    padding: 20px 50px;
+}
+
+main #sign-in h1 {
+    text-transform: uppercase;
+    margin-bottom: 40px;
+}
+
 main #sign-up h1 {
+    text-transform: uppercase;
     margin-bottom: 30px;
 }
 
+main #sign-in form,
 main #sign-up form {
     display: flex;
     flex-direction: column;
@@ -262,12 +222,15 @@ main #sign-up form {
     margin-bottom: 40px;
 }
 
+main #sign-in form label,
 main #sign-up form label {
     color: var(--main);
     font-weight: 500;
     font-size: var(--font-size-sm);
 }
 
+main #sign-in form input[type="text"],
+main #sign-in form input[type="password"],
 main #sign-up form input[type="text"],
 main #sign-up form input[type="password"] {
     width: 100%;
@@ -277,6 +240,7 @@ main #sign-up form input[type="password"] {
     font-size: var(--font-size-base);
 }
 
+main #sign-in form input[type="submit"],
 main #sign-up form input[type="submit"] {
     color: var(--sub);
     background-color: var(--background);
@@ -290,12 +254,84 @@ main #sign-up form input[type="submit"] {
     transition: background-color 0.3s, color 0.3s;
 }
 
+main #sign-in form input[type="submit"]:hover,
 main #sign-up form input[type="submit"]:hover {
     background-color: var(--main);
     color: var(--background);
 }
 
+main #sign-in #more a,
 main #sign-up #more a {
     color: var(--main);
     font-weight: bold;
 }
+
+
+.button {
+  min-width: 100%;
+  border-radius: 16px;
+  border: 2px solid #e5e5e5;
+  border-bottom: 6px solid #e5e5e5;
+  margin: 10px;
+  transition: all 0.1s;
+  display: inline-flex;
+  padding: 12px 16px;
+}
+
+.button:hover {
+  background-color: #ddf4ff;
+  border-color: #1cb0f6;
+}
+
+.button:active {
+  border-bottom: 2px solid #1cb0f6;
+}
+
+#manager-page {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    width: 100%;
+}
+
+#sidebar{
+    border: 1px solid var(--dark);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-content: center;
+    padding: 20px;
+}
+
+#sidebar #top{
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--dark);
+}
+
+#sidebar #top #farm {
+    margin-top: 1rem;
+    padding: 10px;
+    font-size: 1rem;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+ul{
+    list-style-type: none;
+}
+
+#sidebar #manager ul li,
+#sidebar #account ul li{
+    margin: 30px 0;    
+}
+
+#sidebar #account a,
+#sidebar #manager a{
+    color: var(--sub);
+}
+
+#content{
+}
+

@@ -1,26 +1,30 @@
 <?php
 require_once __DIR__ . '/layouts/header.php';
-require_once __DIR__ . '/source/core/database.php';
 ?>
     <main>
-        <div id="sign-up">
+        <div id="sign-in">
             <div>
                 <h1>Đăng ký</h1>
-            <form action="#">
-                <label for="username">Tên đăng nhập:</label>
-                <input type="text" name="username" id="" required>
-                  <label for="password">Mật khẩu:</label>
-                <input type="password" name="password" id="" required>
-                <label for="password">Nhập lại mật khẩu:</label>
-                <input type="password" name="password" id="" required>
-                <input type="submit" value="Đăng ký">
-            </form>  
-            <div id="more">
-                <a href="#">Đăng nhập</a>
-            </div>
+                
+                <?php display_flash_message(); ?>
+
+                <form action="index.php?page=register_submit" method="POST">
+                    <label for="username">Tên đăng nhập:</label>
+                    <input type="text" name="username" id="username" required>
+                    
+                    <label for="password">Mật khẩu:</label>
+                    <input type="password" name="password" id="password" required>
+                    
+                    <label for="password_confirm">Nhập lại mật khẩu:</label>
+                    <input type="password" name="password_confirm" id="password_confirm" required>
+                    
+                    <input type="submit" value="Đăng ký">
+                </form>  
+                <div id="more">
+                    <a href="index.php?page=login">Đăng nhập</a>
+                </div>
             </div>
         </div>
-
     </main>
 <?php
 require_once __DIR__ . '/layouts/footer.php';
