@@ -5,5 +5,13 @@ define('DB_NAME', 'yszljgwehosting_VinaFarm');
 define('DB_USER', 'yszljgwehosting_root');
 define('DB_PASS', 'Abc123@@');
 
-define('BASE_URL', 'http://localhost/VinaFarm/public');
+$script_name = $_SERVER['SCRIPT_NAME'];
+
+$base_path = dirname($script_name);
+
+if ($base_path === '/') {
+    $base_path = '';
+}
+define('BASE_PATH', $base_path);
+
 ?>

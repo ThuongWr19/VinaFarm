@@ -95,10 +95,11 @@ a {
 
 
 header{
-    position: fixed;
-    top: 0;
-    left: 0;
-    background: rgba(54, 67, 39, 0.7);
+
+    position: -webkit-sticky;
+    position: sticky;
+    top:0;
+    background: rgba(47, 63, 29, 0.753);
     border-bottom-left-radius: 16px;
     border-bottom-right-radius: 16px;
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
@@ -115,7 +116,6 @@ header #nav {
     padding: 10px 5px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     flex-wrap: wrap;
-    gap: 14rem;
 }
 
 #sidebar #top a p,
@@ -162,7 +162,7 @@ main {
 
 main #introduce{
     margin-bottom: 15rem;
-    margin-top: 10rem;
+    margin-top: 8rem;
 }
 main #introduce,
 main #tinhnang #chung {
@@ -218,12 +218,12 @@ main #sign-up {
 }
 
 main #sign-in {
-    margin-top: 8rem;
+    margin-top: 2.5rem;
     padding-bottom: 3rem;
 }
 
 main #sign-up {
-    margin-top: 7rem;
+    margin-top: 4rem;
     padding-bottom: 2rem;
 }
 
@@ -279,6 +279,7 @@ main #sign-up form input[type="password"] {
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: var(--font-size-base);
+    transition: all ease 0.3s;
 }
 
 main #sign-in form input[type="submit"],
@@ -305,6 +306,10 @@ main #sign-in #more a,
 main #sign-up #more a {
     color: var(--main);
     font-weight: bold;
+}
+
+.flash-error{
+    color: var(--error);
 }
 
 
@@ -336,17 +341,19 @@ main #sign-up #more a {
 }
 
 #sidebar{
+    position: -webkit-sticky;
+    position: sticky;
+    top:0;
     height: 100vh;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-content: center;
     padding: 20px;
-    background-color: var(--main);
-    border-bottom-right-radius: 10px;
-    border-top-right-radius: 10px;    
-    -webkit-box-shadow: 11px 12px 27px -3px #000000; 
-box-shadow: 11px 12px 27px -3px #000000;
+    background: var(--main);
+    box-shadow: 0 100px 30px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(9.5px);
+    -webkit-backdrop-filter: blur(9.5px);
 }
 
 
@@ -373,7 +380,20 @@ ul{
 
 #sidebar #manager ul li,
 #sidebar #account ul li{
-    margin: 30px 0;    
+    margin: 1rem 0;    
+    padding: 10px;
+    border-radius: 10px;
+    transition: all ease 0.2s;
+}
+#sidebar #manager ul li:hover,
+#sidebar #account ul li:hover{
+    background-color: var(--background);
+}
+
+#sidebar #manager ul li:hover a,
+#sidebar #account ul li:hover a{
+    color: var(--main);
+    font-weight: bold;
 }
 
 #sidebar #account a,
@@ -381,6 +401,11 @@ ul{
     color: var(--background);
 }
 
+#sidebar #account ul li{
+    margin: 0.2rem 0;
+}
+
 #content{
+    height: 1000px;
 }
 

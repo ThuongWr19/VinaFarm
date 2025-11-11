@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/layouts/header.php';
+require_once __DIR__ . '/components/header.php';
 ?>
 
 <main>
@@ -9,9 +9,10 @@ require_once __DIR__ . '/layouts/header.php';
             <p>Quản lý nông sản này giúp nông dân quả lý hiệu quả quá trình sản xuất, thu hoạch, lưu trữ và tiêu thụ nông sản.</p>
         </div>
         <div id="img">
-            <img src="./assets/img1.jpg" alt="img">
+            <img src="./public/assets/img1.jpg" alt="img">
         </div>
     </div>
+    <hr>
     <div id="tinhnang">
         <h1>TÍNH NĂNG</h1>
         <div id="chung">
@@ -20,7 +21,7 @@ require_once __DIR__ . '/layouts/header.php';
                 <p>Cho phép bạn tạo hồ sơ số, quản lý thông tin chi tiết quản lý thông tin chi tiết về diện tích và vị trí của từng nông trại hay khu đất. Đây là bước đầu tiên thiết lập "bản đồ" quản lý của bạn </p>
             </div>
             <div id="img">
-                <img src="./assets/tinhnang.jpg" alt="">
+                <img src="./public/assets/tinhnang.jpg" alt="">
             </div>
         </div>
         <div id="chung">
@@ -29,7 +30,7 @@ require_once __DIR__ . '/layouts/header.php';
                 <p>Giúp kiểm soát chặt chẽ kho đầu vào. Tính năng này theo dõi chính xác lượng phân bón, hạt giống... đã nhập, đã xuất dùng cho vụ mùa và số lượng còn tồn kho, tránh thất thoát. </p>
             </div>
             <div id="img">
-                <img src="./assets/tinhnang.jpg" alt="">
+                <img src="./public/assets/tinhnang.jpg" alt="">
             </div>
         </div>
         <div id="chung">
@@ -38,7 +39,7 @@ require_once __DIR__ . '/layouts/header.php';
                 <p>Giúp quản lý kho thành phẩm. Bạn sẽ luôn nắm bắt chính xác số lượng nông sản đã thu hoạch, đã nhập kho, đã lưu trữ, và số lượng đã bán (tiêu thụ). </p>
             </div>
             <div id="img">
-                <img src="./assets/tinhnang.jpg" alt="">
+                <img src="./public/assets/tinhnang.jpg" alt="">
             </div>
         </div>
         <div id="chung">
@@ -47,7 +48,7 @@ require_once __DIR__ . '/layouts/header.php';
                 <p>Giúp quản lý kho thành phẩm. Bạn sẽ luôn nắm bắt chính xác số lượng nông sản đã thu hoạch, đã nhập kho, đã lưu trữ, và số lượng đã bán (tiêu thụ). </p>
             </div>
             <div id="img">
-                <img src="./assets/tinhnang.jpg" alt="">
+                <img src="./public/assets/tinhnang.jpg" alt="">
             </div>
         </div>
         <div id="chung">
@@ -56,11 +57,11 @@ require_once __DIR__ . '/layouts/header.php';
                 <p>Ghi chép lại mọi khoản thu chi của nông trại. Tính năng này cho phép bạn dễ dàng theo dõi chi phí (mua vật tư, nhân công) và doanh thu (bán nông sản) để tính toán lợi nhuận chính xác cho từng vụ. </p>
             </div>
             <div id="img">
-                <img src="./assets/tinhnang.jpg" alt="">
+                <img src="./public/assets/tinhnang.jpg" alt="">
             </div>
         </div>
     </div>
 </main>
 <?php
-require_once __DIR__ . '/layouts/footer.php';
+require_once __DIR__ . '/components/footer.php';
 ?>

@@ -10,9 +10,15 @@ function get_current_user_id() {
     return $_SESSION['user_id'] ?? null;
 }
 
+/**
+ *
+ * @param string $path Đường dẫn nội bộ (ví dụ: /login, /home, /manager)
+ */
 function redirect($path) {
     require_once __DIR__ . '/config.php';
-    header('Location: ' . BASE_URL . $path);
+    $location = BASE_PATH . $path;
+    
+    header('Location: ' . $location);
     exit;
 }
 
