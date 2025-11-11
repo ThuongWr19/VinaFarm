@@ -1,9 +1,9 @@
 <?php
 
-define('DB_HOST', 'onehost-wphn032504.000nethost.com:3306');
-define('DB_NAME', 'yszljgwehosting_VinaFarm'); 
-define('DB_USER', 'yszljgwehosting_root');
-define('DB_PASS', 'Abc123@@');
+define('DB_HOST', 'xxxxx');
+define('DB_NAME', 'xxxx'); 
+define('DB_USER', 'xxx');
+define('DB_PASS', 'xxx');
 
 $script_name = $_SERVER['SCRIPT_NAME'];
 
