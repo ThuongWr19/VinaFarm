@@ -1,10 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 
 :root {
-  --main: #4D5C3C; 
-  --sub: #39422f;
+  --main: #3E5F44; 
+  --sub: #5E936C;
   --dark: #131f24;
-  --background: #F7EEE5;
+  --background: #E8FFD7;
+  --text: #ffffff;
   --warning: #FFC107;
   --error: #F44336;
   --more: #2196F3;
@@ -99,35 +100,36 @@ header{
     position: -webkit-sticky;
     position: sticky;
     top:0;
+    margin: 0 auto;
     background: rgba(47, 63, 29, 0.753);
     border-bottom-left-radius: 16px;
     border-bottom-right-radius: 16px;
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
     backdrop-filter: blur(9.5px);
     -webkit-backdrop-filter: blur(9.5px);
-    width: 100%;
+    width: 74%;
 }
 
 header #nav {
     display: flex;
-    justify-content: space-around;
+    justify-content: space-between;
     list-style: none;
     align-items: center;
-    padding: 10px 5px;
+    padding: 2px 3rem;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     flex-wrap: wrap;
 }
 
 #sidebar #top a p,
 header #nav #logo a p{
-    font-size: 2rem;
+    font-size: 1.5rem;
 }
 
 #sidebar #top a,
 header #nav #logo a{
     display: flex;
     align-items: center;
-    color: var(--background);
+    color: var(--text);
     font-weight: bold;
     text-decoration: none;
 }
@@ -145,13 +147,13 @@ header #nav #right {
 }
 
 header #nav #right a {
-    color: var(--background);
+    color: var(--text);
     font-weight: 500;
     transition: all ease-in-out 0.2s;
 }
 
 header #nav #right a:hover {
-    color: var(--background);
+    color: var(--text);
     text-decoration: none;
 }
 
@@ -217,13 +219,9 @@ main #sign-up {
     align-items: center;
 }
 
-main #sign-in {
-    margin-top: 2.5rem;
-    padding-bottom: 3rem;
-}
-
+main #sign-in,
 main #sign-up {
-    margin-top: 4rem;
+    margin-top: 3rem;
     padding-bottom: 2rem;
 }
 
@@ -232,12 +230,12 @@ main #sign-up > div {
     border: 1px solid var(--sub);
     border-radius: 10px;
     text-align: center;
-    max-width: 400px;
+    max-width: 350px;
     width: 100%;
 }
 
 main #sign-in > div {
-    padding: 40px 60px;
+    padding: 20px 60px;
 }
 
 main #sign-up > div {
@@ -378,11 +376,20 @@ ul{
     list-style-type: none;
 }
 
+#sidebar #top .farm-dropdown a{
+    color: var(--main);
+    font-weight: normal;
+}
+#sidebar #top .farm-dropdown a:hover{
+    color: var(--text);
+    font-weight: normal;
+}
+
 #sidebar #manager ul li,
 #sidebar #account ul li{
     margin: 1rem 0;    
     padding: 10px;
-    border-radius: 10px;
+    border-radius: 3px;
     transition: all ease 0.2s;
 }
 #sidebar #manager ul li:hover,
@@ -405,7 +412,61 @@ ul{
     margin: 0.2rem 0;
 }
 
+.farm-dropdown {
+    position: relative;
+    display: inline-block;
+    margin-top: 1rem;
+}
+
+.farm-dropdown-button {
+    background-color: var(--background);
+    color: var(--main);
+    padding: 12px 16px;
+    font-size: 16px;
+    border: 1px solid var(--main);
+    cursor: pointer;
+    border-radius: 5px;
+    width: 200px; 
+    text-align: left;
+}
+
+.farm-dropdown-button .fa-caret-down {
+    float: right;
+    margin-top: 0px;
+}
+
+.farm-dropdown-button:hover {
+    background-color: #45a049;
+    color: var(--text);
+}
+
+.farm-dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 200px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 10;
+    border-radius: 5px;
+}
+
+.farm-dropdown-content a {
+    color: var(--text);
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+}
+
+.farm-dropdown-content a:hover {
+    background-color: var(--main);
+}
+
+.farm-dropdown:hover .farm-dropdown-content {
+    display: block;
+}
+
 #content{
     height: 1000px;
+    transition: all ease 0.3s;
 }
 

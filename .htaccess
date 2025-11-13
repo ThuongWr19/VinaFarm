@@ -1,26 +1,9 @@
-# 1. Bảo mật: Tắt hiển thị danh sách file trong thư mục
+
 Options -Indexes
-
-# Bật cỗ máy Rewrite
 RewriteEngine On
-
-# 2. QUY TẮC MỚI: Chuyển hướng "example.com/index.php" sang "example.com/"
-# Nếu trình duyệt YÊU CẦU /index.php một cách rõ ràng...
 RewriteCond %{THE_REQUEST} \s/index\.php [NC]
-# ...thì chuyển hướng (301) trình duyệt về / (trang chủ)
 RewriteRule ^index\.php$ / [R=301,L]
-
-# --- Các quy tắc Front Controller (từ lần trước) ---
-
-# 3. Bảo vệ: Nếu request đã là index.php (sau khi rewrite), thì dừng lại.
-#    (Điều này ngăn chặn vòng lặp vô hạn từ Quy tắc 4)
 RewriteRule ^index\.php$ - [L]
-
-# 4. ĐIỀU KIỆN: Nếu đường dẫn yêu cầu KHÔNG phải là một file có thật
 RewriteCond %{REQUEST_FILENAME} !-f
-# 5. ĐIỀU KIỆN: VÀ đường dẫn yêu cầu KHÔNG phải là một thư mục có thật
 RewriteCond %{REQUEST_FILENAME} !-d
-
-# 6. QUY TẮC: Viết lại TẤT CẢ các yêu cầu khác vào file index.php
-#    (Đây là quy tắc xử lý /login, /register, v.v.)
 RewriteRule . index.php [L]

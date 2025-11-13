@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../components/header.php';
 ?>
     <main>
-        <div id="sign-in">
+        <div id="sign-up">
             <div>
                 <h1>Đăng ký</h1>
                 
