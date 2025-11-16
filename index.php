@@ -42,14 +42,12 @@ switch($action){
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>VinaFarm</title>
-        <link rel="icon" href="./public/assets/favicon.ico" type="image/x-icon">
-        
+        <link rel="icon" href="<?php echo BASE_PATH ?>/public/assets/favicon.ico" type="image/x-icon">
         <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/public/styles/styles.css">
         <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/public/assets/fontawesome/css/all.css">
     </head>
 
-    <body>
-        <?php
+    <body> <?php
         switch ($main_route) { 
             case 'login':
                 require_once __DIR__ . '/view/auth/login.php';
@@ -71,6 +69,6 @@ switch($action){
                 require_once __DIR__ . '/view/home.php';
                 break;
         }
-        ?>
-    </body>
+        ?> </body>
+
 </html>

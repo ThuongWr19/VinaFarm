@@ -1,45 +1,44 @@
 <div id="sidebar">
     <div id="top">
+        <button id="sidebar-close" class="sidebar-toggle-btn">
+            <i class="fa fa-times"></i>
+        </button>
         <a href="<?php echo BASE_PATH; ?>/home">
             <img src="<?php echo BASE_PATH; ?>/public/assets/logo.png" alt="logo">
-            <p>VinaFarm</p>
+            <p><span class="sidebar-text">VinaFarm</span></p>
         </a>
-        <!-- <form id="farm_select_form" action="./manager" method="GET">
-                <select name="farm_id" onchange="this.form.submit();" id="farm">
-                    <option value="">Chọn nông trại</option>
-                    <option value="1">Farm 1</option>
-                    <option value="2">Farm 2</option>
-                    <option value="3">Farm 3</option>
-                    <option value="4">Farm 4</option>
-                </select>
-            </form> -->
-        <div class="farm-dropdown">
-            <button class="farm-dropdown-button">
-                <?php
-                echo "Chọn Nông Trại";
-                ?>
-                <i class="fa fa-caret-down"></i> </button>
-            <div class="farm-dropdown-content">
-                <a href="<?php echo BASE_PATH; ?>/manager?farm_id=1">Farm 1</a>
-                <a href="<?php echo BASE_PATH; ?>/manager?farm_id=2">Farm 2</a>
-                <a href="<?php echo BASE_PATH; ?>/manager?farm_id=3">Farm 3</a>
-                <a href="<?php echo BASE_PATH; ?>/manager?farm_id=4">Farm 4</a>
-            </div>
-        </div>
     </div>
     <div id="manager">
         <ul>
-            <li><a href="<?php echo BASE_PATH; ?>/manager/nongtrai">Thông tin nông trại</a></li>
-            <li><a href="<?php echo BASE_PATH; ?>/manager/canhtac">Quản lý canh tác</a></li>
-            <li><a href="<?php echo BASE_PATH; ?>/manager/vattu">Quản lý vật tư</a></li>
-            <li><a href="<?php echo BASE_PATH; ?>/manager/nongsan">Quản lý kho nông sản</a></li>
-            <li><a href="<?php echo BASE_PATH; ?>/manager/taichinh">Quản lý tài chính</a></li>
-        </ul>
-    </div>
-    <div id="account">
-        <ul>
-            <li><a href="#">Tài khoản</a></li>
-            <li><a href="./?action=logout">Đăng xuất</a></li>
+            <li class="<?php echo ($sub_route === 'nongtrai') ? 'active' : ''; ?>">
+                <a href="<?php echo BASE_PATH; ?>/manager/nongtrai">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="sidebar-text">Quản lý nông trại</span>
+                </a>
+            </li>
+            <li class="<?php echo ($sub_route === 'canhtac') ? 'active' : ''; ?>">
+                <a href="<?php echo BASE_PATH; ?>/manager/canhtac">
+                    <i class="fa-solid fa-tree"></i>
+                    <span class="sidebar-text">Quản lý canh tác</span>
+                </a>
+            </li>
+            <li class="<?php echo ($sub_route === 'vattu') ? 'active' : ''; ?>">
+                <a href="<?php echo BASE_PATH; ?>/manager/vattu">
+                    <i class="fa-solid fa-gears"></i>
+                    <span class="sidebar-text">Quản lý vật tư</span>
+                </a>
+            </li>
+            <li class="<?php echo ($sub_route === 'nongsan') ? 'active' : ''; ?>">
+                <a href="<?php echo BASE_PATH; ?>/manager/nongsan">
+                    <i class="fa-solid fa-wheat-awn"></i>
+                    <span class="sidebar-text">Quản lý kho nông sản</span>
+                </a>
+            </li>
+            <li class="<?php echo ($sub_route === 'taichinh') ? 'active' : ''; ?>">
+                <a href="<?php echo BASE_PATH; ?>/manager/taichinh">
+                    <i class="fa-solid fa-coins"></i>
+                    <span class="sidebar-text">Quản lý tài chính</span></a>
+            </li>
         </ul>
     </div>
 </div>

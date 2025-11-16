@@ -1,28 +1,143 @@
-<div id="manager-page">
-    <?php
-    require_once __DIR__ . '/../components/sidebar.php'
-        ?>
-    <div id="content">
-        <?php
- 
-    
-    switch ($sub_route) {
-        case 'nongtrai':
-            echo "Đây là trang Quản lý Nông trại (farm.php)";
-            // require_once __DIR__ . '/farm.php';
-            break;
+<div id="manager-page"> <?php
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['farmIDSelect'])) {
 
-        case 'canhtac':
-            echo "Đây là trang Quản lý canh tác (canhtac.php)";
-            break;
-            
-        case 'dashboard':
-        case '':
-        default:
-            echo "Đây là Bảng điều khiển (dashboard.php)";
-            break;
+        $_SESSION['currentFarmID'] = $_POST['farmIDSelect'];
+
+        $sub_route = $_POST['sub_route'] ?? 'nongtrai';
+
+        redirect('/manager/' . $sub_route);
     }
-    
-    ?>
+    $currentFarmID = $_SESSION['currentFarmID'] ?? null;
+    require_once __DIR__ . '/../components/sidebar.php';
+    require_once __DIR__ . '/../../models/nongtrai.php';
+    require_once __DIR__ . '/../../models/phieuthu.php';
+    require_once __DIR__ . '/../../models/phieuchi.php';
+    require_once __DIR__ . '/../../models/kho_vattu.php';
+    require_once __DIR__ . '/../../models/kho_nongsan.php';
+    require_once __DIR__ . '/../../models/muavu.php';
+    $user_id = get_current_user_id();
+    $farmList = NongTrai::getAllByOwnerId($pdo, $user_id);
+    ?> <div id="content">
+        <div id="top-bar">
+            <button id="menu-toggle" class="sidebar-toggle-btn">
+                <i class="fa fa-bars"></i>
+            </button>
+            <form class="farm-dropdown" method="POST" action="">
+                <button type="button" class="farm-dropdown-button"> <?php
+                $selectedFarmName = "Chọn Nông Trại";
+                if ($currentFarmID && !empty($farmList)) {
+                    foreach ($farmList as $farm) {
+                        if ($farm->IDNongTrai == $currentFarmID) {
+                            $selectedFarmName = e($farm->TenNongTrai);
+                            break;
+                        }
+                    }
+                }
+                echo $selectedFarmName;
+                ?> <i class="fa fa-caret-down"></i>
+                </button>
+                <div class="farm-dropdown-content"> <?php
+                foreach ($farmList as $farm):
+                    ?> <button type="submit" name="farmIDSelect" value="<?php echo e($farm->IDNongTrai); ?>"> <?php echo e($farm->TenNongTrai); ?> </button> <?php endforeach; ?> </div>
+            </form>
+            <div id="top-bar-account">
+                <ul>
+                    <li><a href="#"><i class="fa-solid fa-user"></i> <span class="hide-on-mobile">Tài khoản</span></a></li>
+                    <li><a href="./?action=logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> <span class="hide-on-mobile">Đăng xuất</span></a></li>
+                </ul>
+            </div>
+        </div>
+        <div id="main-content-area"> <?php
+        switch ($sub_route) {
+            case 'canhtac':
+                echo "Đây là trang Quản lý canh tác (canhtac.php)";
+                break;
+            case '':
+            case 'nongtrai':
+                require_once __DIR__ . '/manage/farm/farm.php';
+                break;
+            default:
+                require_once __DIR__ . '/../components/404.php';
+                break;
+        }
+        ?> </div>
     </div>
 </div>
+<script>
+const sidebar = document.getElementById('sidebar');
+const menuToggle = document.getElementById('menu-toggle');
+const sidebarClose = document.getElementById('sidebar-close');
+const managerPage = document.getElementById('manager-page');
+const mobileBreakpoint = 768;
+const storageKey = 'vinafarmSidebarState';
+
+function applySidebarState() {
+    document.body.classList.add('preload-transitions');
+    if (window.innerWidth > mobileBreakpoint) {
+        const currentState = localStorage.getItem(storageKey);
+        if (currentState === 'collapsed') {
+            managerPage.classList.add('sidebar-collapsed');
+        }
+    }
+    setTimeout(function() {
+        document.body.classList.remove('preload-transitions');
+    }, 50);
+}
+
+function toggleSidebar() {
+    if (window.innerWidth <= mobileBreakpoint) {
+        sidebar.classList.add('sidebar-active');
+        menuToggle.classList.add('hidden');
+    } else {
+        managerPage.classList.toggle('sidebar-collapsed');
+        if (managerPage.classList.contains('sidebar-collapsed')) {
+            localStorage.setItem(storageKey, 'collapsed');
+        } else {
+            localStorage.setItem(storageKey, 'expanded');
+        }
+    }
+}
+
+function closeMobileSidebar() {
+    sidebar.classList.remove('sidebar-active');
+    menuToggle.classList.remove('hidden');
+}
+
+function applyActiveLink() {
+    const currentPath = window.location.pathname;
+    const navLinks = document.querySelectorAll('#manager ul li a');
+    let bestMatch = null;
+    let maxMatchLength = 0;
+    navLinks.forEach(link => {
+        const linkPath = new URL(link.href).pathname;
+        const cleanCurrent = currentPath.replace(/\/$/, "");
+        const cleanLink = linkPath.replace(/\/$/, "");
+        if (cleanCurrent.startsWith(cleanLink)) {
+            if (cleanLink.length > maxMatchLength) {
+                maxMatchLength = cleanLink.length;
+                bestMatch = link.parentElement;
+            }
+        }
+    });
+    navLinks.forEach(link => link.parentElement.classList.remove('active'));
+    if (bestMatch) {
+        bestMatch.classList.add('active');
+    }
+}
+if (menuToggle) {
+    menuToggle.onclick = toggleSidebar;
+}
+if (sidebarClose) {
+    sidebarClose.onclick = closeMobileSidebar;
+}
+window.addEventListener('resize', () => {
+    if (window.innerWidth > mobileBreakpoint) {
+        sidebar.classList.remove('sidebar-active');
+        menuToggle.classList.remove('hidden');
+    } else {
+        managerPage.classList.remove('sidebar-collapsed');
+    }
+});
+applySidebarState();
+document.addEventListener('DOMContentLoaded', applyActiveLink);
+</script>
