@@ -10,6 +10,7 @@ class MuaVu
     public $sanluong_thucte;
     public $IDKhudat;
     public $IDNongsan;
+    public $TenKhuDatParent = null;
 
     public function __construct($IDMuavu, $tenmuavu, $ngaybatdau, $ngaydukien_thuhoach, $trangthai, $sanluong_dukien, $sanluong_thucte, $IDKhudat, $IDNongsan)
     {
@@ -22,6 +23,28 @@ class MuaVu
         $this->sanluong_thucte = $sanluong_thucte;
         $this->IDKhudat = $IDKhudat;
         $this->IDNongsan = $IDNongsan;
+    }
+
+    public static function getAll($pdo)
+    {
+        $stmt = $pdo->prepare('SELECT * FROM MUAVU');
+        $stmt->execute();
+
+        $results = [];
+        while ($data = $stmt->fetch()) {
+            $results[] = new MuaVu(
+                $data['IDMuavu'],
+                $data['tenmuavu'],
+                $data['ngaybatdau'],
+                $data['ngaydukien_thuhoach'],
+                $data['trangthai'],
+                $data['sanluong_dukien'],
+                $data['sanluong_thucte'],
+                $data['IDKhudat'],
+                $data['IDNongsan']
+            );
+        }
+        return $results;
     }
 
     public static function getAllByKhuDatId($pdo, $khuDatId)
@@ -44,6 +67,22 @@ class MuaVu
             );
         }
         return $results;
+    }
+    
+    public static function create($pdo, $tenmuavu, $ngaybatdau, $ngaydukien_thuhoach, $trangthai, $sanluong_dukien, $sanluong_thucte, $IDKhudat, $IDNongsan)
+    {
+        $stmt = $pdo->prepare('INSERT INTO MUAVU (tenmuavu, ngaybatdau, ngaydukien_thuhoach, trangthai, sanluong_dukien, sanluong_thucte, IDKhudat, IDNongsan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+        return $stmt->execute([$tenmuavu, $ngaybatdau, $ngaydukien_thuhoach, $trangthai, $sanluong_dukien, $sanluong_thucte, $IDKhudat, $IDNongsan]);
+    }
+    public static function update($pdo, $id, $tenmuavu, $ngaybatdau, $ngaydukien_thuhoach, $trangthai, $sanluong_dukien, $sanluong_thucte)
+    {
+        $stmt = $pdo->prepare('UPDATE MUAVU SET tenmuavu = ?, ngaybatdau = ?, ngaydukien_thuhoach = ?, trangthai = ?, sanluong_dukien = ?, sanluong_thucte = ? WHERE IDKhudat = ?');
+        return $stmt->execute([$tenmuavu, $ngaybatdau, $ngaydukien_thuhoach, $trangthai, $sanluong_dukien, $sanluong_thucte, $id]);
+    }
+    public static function delete($pdo, $id)
+    {
+        $stmt = $pdo->prepare('DELETE FROM MUAVU WHERE IDMuavu = ?');
+        return $stmt->execute([$id]);
     }
 
     public static function countActiveByNongTraiId($pdo, $IDNongtrai) {

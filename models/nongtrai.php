@@ -1,6 +1,7 @@
 <?php
 class NongTrai
 {
+    // Đã đổi tên IDNongTrai -> IDNongTrai để đồng bộ code
     public $IDNongTrai;
     public $TenNongTrai;
     public $DiaChi;
@@ -17,6 +18,7 @@ class NongTrai
         $this->anhDaiDien_URL = $anhDaiDien_URL;
         $this->trangThai = $trangThai;
     }
+
     public static function getAll($pdo)
     {
         $stmt = $pdo->query('SELECT * FROM NONGTRAI');
@@ -78,16 +80,31 @@ class NongTrai
         return false;
     }
 
-    public static function create($pdo, $tenNongTrai, $diaChi, $moTa, $anhDaiDien_URL, $trangThai)
+    public static function create($pdo, $TenNongTrai, $DiaChi, $moTa, $anhDaiDien_URL, $trangThai = 'hoạt động')
     {
-        $stmt = $pdo->prepare('INSERT INTO NONGTRAI (tennongtrai, diachi, mota, anhdaidien_url, trangthai) VALUES (?, ?, ?, ?, ?)');
-        return $stmt->execute([$tenNongTrai, $diaChi, $moTa, $anhDaiDien_URL, $trangThai]);
+        $sql = 'INSERT INTO NONGTRAI (tennongtrai, diachi, mota, anhdaidien_url, trangthai) VALUES (?, ?, ?, ?, ?)';
+        $stmt = $pdo->prepare($sql);
+        
+        if ($stmt->execute([$TenNongTrai, $DiaChi, $moTa, $anhDaiDien_URL, $trangThai])) {
+            return $pdo->lastInsertId(); 
+        }
+        return false;
     }
 
-    public static function update($pdo, $id, $tenNongTrai, $diaChi, $moTa, $anhDaiDien_URL, $trangThai)
+    public static function update($pdo, $id, $TenNongTrai, $DiaChi, $moTa, $anhDaiDien_URL, $trangThai)
     {
-        $stmt = $pdo->prepare('UPDATE NONGTRAI SET tennongtrai = ?, diachi = ?, mota = ?, anhdaidien = ?, trangthai = ? WHERE IDNongtrai = ?');
-        return $stmt->execute([$tenNongTrai, $diaChi, $id, $moTa, $anhDaiDien_URL, $trangThai]);
+        $sql = 'UPDATE NONGTRAI SET tennongtrai = ?, diachi = ?, mota = ?, anhdaidien_url = ?, trangthai = ? WHERE IDNongtrai = ?';
+        
+        $stmt = $pdo->prepare($sql);
+        
+        return $stmt->execute([
+            $TenNongTrai,     
+            $DiaChi,            
+            $moTa,              
+            $anhDaiDien_URL,    
+            $trangThai,     
+            $id 
+        ]);
     }
 
     public static function delete($pdo, $id)

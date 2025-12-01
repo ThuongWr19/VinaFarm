@@ -85,7 +85,7 @@ class PhieuThu
         return $stmt->execute([$id]);
     }
 
-    public static function getSumLast30DaysByNongTraiId($pdo, $nongTraiId) {
+    public static function tienTongThu30Ngay($pdo, $nongTraiId) {
         $stmt = $pdo->prepare(
             "SELECT SUM(Sotien) FROM PHIEUTHU 
              WHERE IDNongtrai = ? AND Ngaylapphieu >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
@@ -94,7 +94,7 @@ class PhieuThu
         
         return $stmt->fetchColumn() ?? 0;
     }
-    public static function getMonthlySumLast6Months($pdo, $nongTraiId) {
+    public static function tienTongThu6THang($pdo, $nongTraiId) {
         $sql = "SELECT 
                     YEAR(Ngaylapphieu) as Nam, 
                     MONTH(Ngaylapphieu) as Thang, 

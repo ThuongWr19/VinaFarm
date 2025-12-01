@@ -61,9 +61,9 @@ function display_flash_message()
 
 function loiNhuan30Ngay($pdo, $IDNongtrai)
 {
-    $tongThu = PhieuThu::getSumLast30DaysByNongTraiId($pdo, $IDNongtrai);
+    $tongThu = PhieuThu::tienTongThu30Ngay($pdo, $IDNongtrai);
     
-    $tongChi = PhieuChi::getSumLast30DaysByNongTraiId($pdo, $IDNongtrai);
+    $tongChi = PhieuChi::tienTongChi30Ngay($pdo, $IDNongtrai);
 
     $loiNhuan = $tongThu - $tongChi;
     
@@ -80,12 +80,29 @@ function soVuMuaCanhTac($pdo, $IDNongtrai)
 
 function soNhanSu($pdo, $IDNongtrai)
 {
-    $count = NguoiDung::countStaffByNongTraiId($pdo, $IDNongtrai);
+    $count = NguoiDung::demSoLuongNV($pdo, $IDNongtrai);
     return $count . ' Người';
 }
 
 function soVatTuSapHet($pdo, $IDNongtrai)
 {
-    $count = KhoVattu::countLowStockByNongTraiId($pdo, $IDNongtrai, 10);
+    $count = KhoVattu::demSoLuongTonKhoVT($pdo, $IDNongtrai, 10);
     return $count . ' Cảnh báo';
+}
+
+function handleUploadImage($fileInputName) {
+    $target_dir = __DIR__ . '/../../../../public/assets/images/'; 
+    if (!file_exists($target_dir)) {
+        mkdir($target_dir, 0777, true);
+    }
+
+    if (isset($_FILES[$fileInputName]) && $_FILES[$fileInputName]['error'] == 0) {
+        $fileName = time() . '_' . basename($_FILES[$fileInputName]['name']);
+        $target_file = $target_dir . $fileName;
+        
+        if (move_uploaded_file($_FILES[$fileInputName]['tmp_name'], $target_file)) {
+            return '/public/assets/images/' . $fileName;
+        }
+    }
+    return null;
 }

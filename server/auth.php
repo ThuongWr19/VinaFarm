@@ -64,6 +64,49 @@ function login($pdo) {
     }
 }
 
+function profile_update($pdo) {
+    if (!is_logged_in()) {
+        redirect('/login');
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $user_id = get_current_user_id();
+        $hoten = $_POST['hoten'] ?? '';
+        $sdt = $_POST['sodienthoai'] ?? '';
+        $email = $_POST['email'] ?? '';
+        
+        $current_password = $_POST['current_password'] ?? '';
+        $new_password = $_POST['new_password'] ?? '';
+        $confirm_password = $_POST['confirm_password'] ?? '';
+        $updateInfo = NguoiDung::updateInfo($pdo, $user_id, $hoten, $sdt, $email);
+
+        if (!empty($current_password) && !empty($new_password)) {
+            $currentUser = NguoiDung::getByUserID($pdo, $user_id);
+            
+            if (!$currentUser->verifyPassword($current_password)) {
+                set_flash_message('error', 'Mật khẩu hiện tại không đúng.');
+                redirect('/manager/profile');
+            }
+
+            if ($new_password !== $confirm_password) {
+                set_flash_message('error', 'Mật khẩu mới không khớp.');
+                redirect('/manager/profile');
+            }
+
+            if (strlen($new_password) < 6) {
+                set_flash_message('error', 'Mật khẩu mới phải có ít nhất 6 ký tự.');
+                redirect('/manager/profile');
+            }
+
+            $new_hash = password_hash($new_password, PASSWORD_BCRYPT);
+            NguoiDung::changePassword($pdo, $user_id, $new_hash);
+        }
+
+        set_flash_message('success', 'Cập nhật thông tin thành công!');
+                redirect('/manager/profile');
+    }
+}
+
 function logout() {
     session_unset();
     session_destroy();

@@ -25,5 +25,4 @@
         return $stmt->execute([$id]);
     }
 
-    
 ?>

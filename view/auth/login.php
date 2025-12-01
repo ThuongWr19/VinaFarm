@@ -10,10 +10,10 @@ require_once __DIR__ . '/../components/header.php';
 
                 <form action="?action=login_submit" method="POST">
                     <label for="username">Tên đăng nhập:</label>
-                    <input type="text" name="username" id="username" required>
+                    <input type="text" name="username" id="username" value="test" required>
                     
                     <label for="password">Mật khẩu:</label>
-                    <input type="password" name="password" id="password" required>
+                    <input type="password" name="password" id="password" value="1" required>
                     
                     <input type="submit" value="Đăng nhập">
                 </form>  
@@ -26,3 +26,4 @@ require_once __DIR__ . '/../components/header.php';
 <?php
 require_once __DIR__ . '/../components/footer.php';
 ?>
+

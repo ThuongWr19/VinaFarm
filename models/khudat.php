@@ -4,13 +4,21 @@ class KhuDat
     public $IDKhudat;
     public $tenkhudat;
     public $dientich;
+    public $loaiKhuDat;
+    public $trangThai;
+    public $viTri;
+    public $dacDiemDat;
     public $IDNongtrai;
 
-    public function __construct($IDKhudat, $tenkhudat, $dientich, $IDNongtrai)
+    public function __construct($IDKhudat, $tenkhudat, $dientich, $loaiKhuDat, $trangThai, $viTri, $dacDiemDat, $IDNongtrai)
     {
         $this->IDKhudat = $IDKhudat;
         $this->tenkhudat = $tenkhudat;
         $this->dientich = $dientich;
+        $this->loaiKhuDat = $loaiKhuDat;
+        $this->trangThai = $trangThai;
+        $this->viTri = $viTri;
+        $this->dacDiemDat = $dacDiemDat;
         $this->IDNongtrai = $IDNongtrai;
     }
 
@@ -25,6 +33,10 @@ class KhuDat
                 $data['IDKhudat'],
                 $data['tenkhudat'],
                 $data['dientich'],
+                $data['loaikhudat'],
+                $data['trangthai'],
+                $data['vitri'],
+                $data['dacdiemdat'],
                 $data['IDNongtrai']
             );
         }
@@ -41,21 +53,25 @@ class KhuDat
                 $data['IDKhudat'],
                 $data['tenkhudat'],
                 $data['dientich'],
+                $data['loaikhudat'],
+                $data['trangthai'],
+                $data['vitri'],
+                $data['dacdiemdat'],
                 $data['IDNongtrai']
             );
         }
         return false;
     }
 
-    public static function create($pdo, $tenkhudat, $dientich, $IDNongtrai)
+    public static function create($pdo, $tenkhudat, $dientich, $loaiKhuDat, $trangThai, $viTri, $dacDiemDat, $IDNongtrai)
     {
-        $stmt = $pdo->prepare('INSERT INTO KHUDAT (tenkhudat, dientich, IDNongtrai) VALUES (?, ?, ?)');
-        return $stmt->execute([$tenkhudat, $dientich, $IDNongtrai]);
+        $stmt = $pdo->prepare('INSERT INTO KHUDAT (tenkhudat, dientich, loaikhudat, trangthai, vitri, dacdiemdat, IDNongtrai) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        return $stmt->execute([$tenkhudat, $dientich, $loaiKhuDat, $trangThai, $viTri, $dacDiemDat, $IDNongtrai]);
     }
-    public static function update($pdo, $id, $tenkhudat, $dientich)
+    public static function update($pdo, $id, $tenkhudat, $dientich, $loaiKhuDat, $trangThai, $viTri, $dacDiemDat)
     {
-        $stmt = $pdo->prepare('UPDATE KHUDAT SET tenkhudat = ?, dientich = ? WHERE IDKhudat = ?');
-        return $stmt->execute([$tenkhudat, $dientich, $id]);
+        $stmt = $pdo->prepare('UPDATE KHUDAT SET tenkhudat = ?, dientich = ?, loaikhudat = ?, trangthai = ?, vitri = ?, dacdiemdat = ? WHERE IDKhudat = ?');
+        return $stmt->execute([$tenkhudat, $dientich, $loaiKhuDat, $trangThai, $viTri, $dacDiemDat, $id]);
     }
     public static function delete($pdo, $id)
     {

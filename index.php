@@ -26,6 +26,9 @@ switch($action){
     case 'login_submit':
         login($pdo);
         break;
+    case 'profile_submit':
+        profile_update($pdo);
+        break;
     case 'logout':
         logout();
         break;
@@ -44,7 +47,8 @@ switch($action){
         <title>VinaFarm</title>
         <link rel="icon" href="<?php echo BASE_PATH ?>/public/assets/favicon.ico" type="image/x-icon">
         <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/public/styles/styles.css">
-        <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/public/assets/fontawesome/css/all.css">
+        <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v7.1.0/css/all.css"/>
+        
     </head>
 
     <body> <?php

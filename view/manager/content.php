@@ -22,7 +22,7 @@
             <button id="menu-toggle" class="sidebar-toggle-btn">
                 <i class="fa fa-bars"></i>
             </button>
-            <form class="farm-dropdown" method="POST" action="">
+            <form class=" farm-dropdown" method="POST" action="">
                 <button type="button" class="farm-dropdown-button"> <?php
                 $selectedFarmName = "Chọn Nông Trại";
                 if ($currentFarmID && !empty($farmList)) {
@@ -42,15 +42,21 @@
             </form>
             <div id="top-bar-account">
                 <ul>
-                    <li><a href="#"><i class="fa-solid fa-user"></i> <span class="hide-on-mobile">Tài khoản</span></a></li>
+                    <li><a href="<?php echo BASE_PATH; ?>/manager/profile"><i class="fa-solid fa-user"></i> <span class="hide-on-mobile">Tài khoản</span></a></li>
                     <li><a href="./?action=logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> <span class="hide-on-mobile">Đăng xuất</span></a></li>
                 </ul>
             </div>
         </div>
         <div id="main-content-area"> <?php
         switch ($sub_route) {
+            case 'profile':
+                require_once __DIR__ . '/profile/profile.php';
+                break;
+            case 'khudat':
+                require_once __DIR__ . '/manage/khudat/khudat.php';
+                break;
             case 'canhtac':
-                echo "Đây là trang Quản lý canh tác (canhtac.php)";
+                require_once __DIR__ . '/manage/canhtac/canhtac.php';
                 break;
             case '':
             case 'nongtrai':
@@ -141,3 +147,4 @@ window.addEventListener('resize', () => {
 applySidebarState();
 document.addEventListener('DOMContentLoaded', applyActiveLink);
 </script>
+

@@ -84,7 +84,7 @@ class PhieuChi
         $stmt = $pdo->prepare('DELETE FROM PHIEUCHI WHERE IDPhieuchi = ?');
         return $stmt->execute([$id]);
     }
-    public static function getSumLast30DaysByNongTraiId($pdo, $nongTraiId) {
+    public static function tienTongChi30Ngay($pdo, $nongTraiId) {
         $stmt = $pdo->prepare(
             "SELECT SUM(Sotien) FROM PHIEUCHI 
              WHERE IDNongtrai = ? AND Ngaylapphieu >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
@@ -93,7 +93,7 @@ class PhieuChi
         
         return $stmt->fetchColumn() ?? 0;
     }
-    public static function getMonthlySumLast6Months($pdo, $nongTraiId) {
+    public static function tienTongChi6THang($pdo, $nongTraiId) {
         $sql = "SELECT 
                     YEAR(Ngaylapphieu) as Nam, 
                     MONTH(Ngaylapphieu) as Thang, 

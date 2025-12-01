@@ -76,7 +76,7 @@ class KhoVattu
         $stmt = $pdo->prepare('DELETE FROM KHO_VATTU WHERE IDNongtrai = ? AND IDVattu = ?');
         return $stmt->execute([$nongTraiId, $vattuId]);
     }
-    public static function countLowStockByNongTraiId($pdo, $IDNongtrai, $threshold = 10) {
+    public static function demSoLuongTonKhoVT($pdo, $IDNongtrai, $threshold = 10) {
         $sql = "SELECT COUNT(IDVattu) 
                 FROM KHO_VATTU 
                 WHERE IDNongtrai = ? AND SoLuongTon < ?";
@@ -86,7 +86,7 @@ class KhoVattu
         return $stmt->fetchColumn() ?? 0;
     }
 
-    public static function getLowStockItems($pdo, $nongTraiId, $threshold = 10, $limit = 5) {
+    public static function LietKeDSTonKhoVT($pdo, $nongTraiId, $threshold = 10, $limit = 5) {
         $sql = "SELECT vt.ten_vattu, kv.SoLuongTon, vt.donvi_tinh
                 FROM KHO_VATTU AS kv
                 JOIN VATTU AS vt ON kv.IDVattu = vt.IDVattu

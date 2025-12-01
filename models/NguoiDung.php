@@ -5,18 +5,21 @@ class NguoiDung
     public $TenDangNhap;
     public $MatKhau; 
     public $VaiTro;
+    public $hoTen;
     public $SDT;
     public $email;
+    public $vaiTro;
     public $trangThai;
 
-    public function __construct($IDNguoiDung, $TenDangNhap, $MatKhau, $VaiTro, $SDT, $email, $trangThai)
+    public function __construct($IDNguoiDung, $TenDangNhap, $MatKhau, $hoTen, $SDT, $email, $VaiTro, $trangThai)
     {
         $this->IDNguoiDung = $IDNguoiDung;
         $this->TenDangNhap = $TenDangNhap;
         $this->MatKhau = $MatKhau;
-        $this->VaiTro = $VaiTro;
+        $this->hoTen = $hoTen;
         $this->SDT = $SDT;
         $this->email = $email;
+        $this->VaiTro = $VaiTro;
         $this->trangThai = $trangThai;
     }
 
@@ -65,10 +68,31 @@ class NguoiDung
                 $data['IDNguoidung'],
                 $data['Tendangnhap'],
                 $data['Matkhau'],
-                $data['Vaitro'],
-                $data['SDT'],
+                $data['hoten'],
+                $data['sodienthoai'],
                 $data['email'],
-                $data['trangThai']
+                $data['Vaitro'],
+                $data['trangthai']
+            );
+        }
+        return false;
+    }
+    public static function getByUserID($pdo, $userID)
+    {
+        $stmt = $pdo->prepare('SELECT * FROM NGUOIDUNG WHERE IDNguoiDung = ?');
+        $stmt->execute([$userID]);
+        $data = $stmt->fetch();
+
+        if ($data) {
+            return new NguoiDung(
+                $data['IDNguoidung'],
+                $data['Tendangnhap'],
+                $data['Matkhau'],
+                $data['hoten'],
+                $data['sodienthoai'],
+                $data['email'],
+                $data['Vaitro'],
+                $data['trangthai']
             );
         }
         return false;
@@ -78,8 +102,20 @@ class NguoiDung
         $stmt = $pdo->prepare('INSERT INTO NGUOIDUNG (tendangnhap, matkhau) VALUES (?, ?)');
         return $stmt->execute([$username, $hashed_password]);
     }
+
+    public static function updateInfo($pdo, $id, $hoten, $sdt, $email) {
+        $sql = "UPDATE NGUOIDUNG SET hoten = ?, sodienthoai = ?, email = ? WHERE IDNguoidung = ?";
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([$hoten, $sdt, $email, $id]);
+    }
+
+    public static function changePassword($pdo, $id, $new_password_hash) {
+        $sql = "UPDATE NGUOIDUNG SET Matkhau = ? WHERE IDNguoidung = ?";
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([$new_password_hash, $id]);
+    }
     
-    public static function countStaffByNongTraiId($pdo, $IDNongtrai) {
+    public static function demSoLuongNV($pdo, $IDNongtrai) {
         $sql = "SELECT COUNT(IDNguoidung) 
                 FROM NGUOIDUNG_NONGTRAI 
                 WHERE IDNongtrai = ?";
