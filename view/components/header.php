@@ -2,7 +2,7 @@
     <ul id="nav">
         <li id="logo">
             <a href="./">
-                <img src="<?php echo BASE_PATH ?> /public/assets/logo.png" alt="logo">
+                <img src="<?php echo BASE_PATH ?>/public/assets/logo.png" alt="logo">
                 <p>VinaFarm</p>
             </a>
         </li>

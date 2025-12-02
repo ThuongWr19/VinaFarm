@@ -1,88 +1,39 @@
 
 <?php
-require_once __DIR__ . "/../../../../models/muavu.php";
-require_once __DIR__ . "/../../../../models/nongtrai.php";
-require_once __DIR__ . "/../../../../models/khudat.php";
-require_once __DIR__ . "/../../../../models/nongsan.php";
+require_once __DIR__ . "/../../../../app/daos/MuaVu_dao.php";
+require_once __DIR__ . "/../../../../app/daos/NongTrai_dao.php";
+require_once __DIR__ . "/../../../../app/daos/KhuDat_dao.php";
+require_once __DIR__ . "/../../../../app/daos/NongSan_dao.php";
+require_once __DIR__ . "/../../../../app/models/NongSan.php";
+require_once __DIR__ . "/../../../../app/models/MuaVu.php";
+require_once __DIR__ . "/../../../../app/models/KhuDat.php";
 $currentFarmID = $_SESSION["currentFarmID"] ?? null;
 $listKhuDat = [];
 if ($currentFarmID) {
-    $listKhuDat = KhuDat::getAllByNongTraiId($pdo, $currentFarmID);
+    $listKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
 }
-$listNongSan = NongSan::getAll($pdo);
-
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["action"])) {
-    if ($_POST["action"] == "delete") {
-        $id = $_POST["id"];
-        MuaVu::delete($pdo, $id);
-    } elseif ($_POST["action"] == "add") {
-        $tenMuaVu = $_POST["ten_mua_vu"];
-        $ngayBatDau = $_POST["ngay_bat_dau"];
-        $ngayDuKien = $_POST["ngay_du_kien"];
-        $slDuKien = $_POST["san_luong_du_kien"];
-        $idKhuDat = $_POST["id_khu_dat"];
-
-        $idNongSan = $_POST["id_nong_san"];
-
-        $trangThai = "Đang trồng";
-        $slThucTe = 0;
-
-        MuaVu::create(
-            $pdo,
-            $tenMuaVu,
-            $ngayBatDau,
-            $ngayDuKien,
-            $trangThai,
-            $slDuKien,
-            $slThucTe,
-            $idKhuDat,
-            $idNongSan
-        );
-    } elseif ($_POST["action"] == "edit") {
-        $id = $_POST["id"];
-        $tenMuaVu = $_POST["ten_mua_vu"];
-        $ngayBatDau = $_POST["ngay_bat_dau"];
-        $ngayDuKien = $_POST["ngay_du_kien"];
-        $trangThai = $_POST["trang_thai"];
-        $slDuKien = $_POST["san_luong_du_kien"];
-        $slThucTe = $_POST["san_luong_thuc_te"];
-        $idKhuDat = $_POST["id_khu_dat"];
-
-        MuaVu::update(
-            $pdo,
-            $id,
-            $tenMuaVu,
-            $ngayBatDau,
-            $ngayDuKien,
-            $trangThai,
-            $slDuKien,
-            $slThucTe
-        );
-    }
-}
+$listNongSan = NongSanDao::getAll($pdo);
 
 $user_id = get_current_user_id();
-$myFarms = NongTrai::getAllByOwnerId($pdo, $user_id);
+$myFarms = NongTraiDao::getAllByOwnerId($pdo, $user_id);
 $allseasons = [];
 $currentFarmName = "Nông trại";
 
 if ($currentFarmID) {
-    foreach ($myFarms as $farm) {
-        if (($farm->maNongTrai ?? $farm->IDNongTrai) == $currentFarmID) {
-            $currentFarmName = $farm->TenNongTrai;
-            break;
-        }
+    $farm = NongTraiDao::getById($pdo, $currentFarmID);
+    if ($farm) {
+        $currentFarmName = $farm->TenNongTrai;
     }
-
-    $seasonsInFarm = MuaVu::getAll($pdo);
-    foreach ($seasonsInFarm as $season) {
-        $season->TenKhuDatParent = $currentFarmName;
-        $allSeasons[] = $season;
-    }
+    
+    $allSeasons = MuaVuDao::getAllByNongTraiId($pdo, $currentFarmID);
+} else {
+    $allSeasons = [];
 }
 ?> 
+
 <div id="manage-area-page">
     <div class="season-list-container"> 
+    <?php display_flash_message(); ?> 
         <?php if (!$currentFarmID): ?> 
             <div style="text-align: center; padding: 50px; color: #666;">
             <i class="fa-solid fa-store-slash" style="font-size: 3rem; margin-bottom: 20px; color: #ccc;"></i>
@@ -108,26 +59,31 @@ if ($currentFarmID) {
                     <?php foreach ($allSeasons as $season): ?> 
                         <div class="season-card">
                             <div class="season-icon-wrapper">
-                                <i class="fa-solid fa-layer-group"></i>
+                                <i class="fa-solid fa-leaf-maple"></i>
                             </div>
                             <div class="season-info">
                                 <h4 class="season-name"><?php echo e($season->tenmuavu); ?></h4>
+                                
                                 <p class="season-detail">
-                                    <span>
-                                        <i class="fa-solid fa-calendar"></i> Ngày bắt đầu: 
-                                        <b><?php echo e($season->ngaybatdau); ?></b>
+                                    <span style="color: var(--sub); font-weight: 600;">
+                                    <i class="fa-solid fa-map-location-dot"></i> 
+                                    <?php echo e($season->TenKhuDatParent); ?>
                                     </span>
                                     <span>
-                                        <i class="fa-solid fa-calendar-check"></i> Ngày dự kiến thu hoạch: 
-                                        <b><?php echo e($season->ngaydukien_thuhoach); ?></b>
+                                        <i class="fa-solid fa-calendar"></i> Ngày bắt đầu: 
+                                        <b><?php echo e(date('d/m/Y', strtotime($season->ngaybatdau))); ?></b>
+                                    </span>
+                                    <span>
+                                        <i class="fa-solid fa-calendar-check"></i> Ngày thu hoạch (Dự kiến): 
+                                        <b><?php echo e(date('d/m/Y', strtotime($season->ngaydukien_thuhoach))); ?></b>
                                     </span>
                                     <span>
                                         <i class="fa-solid fa-wheat-awn"></i> Sản lượng dự kiến: 
-                                        <b><?php echo e($season->sanluong_dukien); ?></b>
+                                        <b><?php echo e(number_format($season->sanluong_dukien)); ?> <span style="font-size: 0.7rem;">(Kg)</span></b>
                                     </span>
                                     <span>
                                         <i class="fa-solid fa-plate-wheat"></i> Sản lượng thực tế: 
-                                        <b><?php echo e($season->sanluong_thucte); ?></b>
+                                        <b><?php echo e(number_format($season->sanluong_thucte)); ?> <span style="font-size: 0.7rem;">(Kg)</span></b>
                                     </span>
                                 </p>
                             </div>

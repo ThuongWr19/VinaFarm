@@ -1,5 +1,11 @@
 <?php
 require_once __DIR__ . '/../components/header.php';
+
+require_once __DIR__ . '/../../app/controllers/AuthController.php';
+if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST)){
+    $authController = new AuthController($pdo);
+    $authController->login();
+}
 ?>
     <main>
         <div id="sign-in">
@@ -8,7 +14,7 @@ require_once __DIR__ . '/../components/header.php';
 
                 <?php display_flash_message(); ?>
 
-                <form action="?action=login_submit" method="POST">
+                <form action="" method="POST">
                     <label for="username">Tên đăng nhập:</label>
                     <input type="text" name="username" id="username" value="test" required>
                     

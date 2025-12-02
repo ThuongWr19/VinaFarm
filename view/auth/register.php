@@ -1,9 +1,16 @@
 <?php
 require_once __DIR__ . '/../components/header.php';
+require_once __DIR__ . '/../../app/controllers/AuthController.php';
+if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST)){
+    $authController = new AuthController($pdo);
+    $authController->register();
+}
 ?> <main>
     <div id="sign-up">
         <div>
-            <h1>Đăng ký</h1> <?php display_flash_message(); ?> <form action="?action=register_submit" method="POST">
+            <h1>Đăng ký</h1> 
+            <?php display_flash_message(); ?> 
+            <form action="" method="POST">
                 <label for="username">Tên đăng nhập:</label>
                 <input type="text" name="username" id="username" required>
                 <label for="password">Mật khẩu:</label>

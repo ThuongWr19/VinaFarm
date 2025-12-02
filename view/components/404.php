@@ -1,1 +1,1 @@
-<h3>ôi cứu tôi, trang làm chưa có tới fen ơi. </h3>
+<h3>ôi cứu tôi, trang làm chưa có tới. </h3>

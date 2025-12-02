@@ -10,8 +10,8 @@
   --error: #f44336;
   --more: #2196f3;
   --font-size-base: clamp(1rem, 0.5vw + 0.8rem, 1.125rem);
-  --font-size-sm: clamp(0.875rem, 0.5vw + 0.7rem, 1rem);
-  --font-size-lg: clamp(1.125rem, 0.5vw + 0.9rem, 1.25rem);
+  --font-size-sm: clamp(0.845rem, 0.3vw + 0.5rem, 0.8rem);
+  --font-size-lg: clamp(1.1rem, 0.5vw + 0.9rem, 1.25rem);
   --font-size-h2: clamp(1.5rem, 1vw + 1.2rem, 2rem);
   --font-size-h1: clamp(1.8rem, 2vw + 1.5rem, 2.5rem);
 }
@@ -38,7 +38,7 @@ textarea {
 }
 
 p {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-base);
   line-height: 1.6;
 }
 
@@ -65,6 +65,7 @@ small {
 a {
   color: var(--more);
   text-decoration: none;
+  font-size: calc(var(--font-size-base) - 0, 4rem);
 }
 
 .link {
@@ -204,7 +205,7 @@ main #tinhnang #chung #img img:hover {
   transform: scale(1.02);
 }
 
-main #tinhnang>h1 {
+main #tinhnang > h1 {
   text-align: center;
   margin-top: 120px;
   margin-bottom: 7rem;
@@ -244,8 +245,8 @@ main #sign-up h1 {
   margin-bottom: 30px;
 }
 
-main #sign-in>div,
-main #sign-up>div {
+main #sign-in > div,
+main #sign-up > div {
   border: 1px solid var(--sub);
   border-radius: 10px;
   text-align: center;
@@ -253,11 +254,11 @@ main #sign-up>div {
   width: 100%;
 }
 
-main #sign-in>div {
+main #sign-in > div {
   padding: 20px 60px;
 }
 
-main #sign-up>div {
+main #sign-up > div {
   padding: 20px 50px;
 }
 
@@ -318,7 +319,7 @@ main #sign-up #more a {
 /* =============================== MANAGER PAGE LAYOUT ================================= */
 #manager-page {
   display: grid;
-  grid-template-columns: 250px 1fr;
+  grid-template-columns: 210px 1fr;
   width: 100%;
   gap: 10px;
 }
@@ -752,7 +753,7 @@ ul {
     transition-duration: 0.3s;
     transition-timing-function: ease-out;
     position: sticky;
-    width: 250px;
+    width: 210px;
   }
 
   #manager-page.sidebar-collapsed {
@@ -928,7 +929,7 @@ ul {
   }
 }
 
-/* =============================== MODAL / FLASH MESSAGES ================================= */
+/* =============================== MODAL / FLASH / TOAST MESSAGES ================================= */
 .flash-error {
   color: var(--error);
 }
@@ -998,12 +999,97 @@ ul {
   background-color: var(--error, #f44336);
 }
 
-.modal-toggle:not(:checked)+.modal-overlay {
+.modal-toggle:not(:checked) + .modal-overlay {
   display: none;
 }
 
-.modal-toggle:checked+.modal-overlay {
+.modal-toggle:checked + .modal-overlay {
   display: flex;
+}
+
+/* =============================== TOAST NOTIFICATION ================================= */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: #fff;
+  min-width: 320px;
+  max-width: 450px;
+  display: flex;
+  align-items: center;
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  border-left: 6px solid #ccc;
+  z-index: 999999;
+
+  will-change: transform, opacity;
+  animation: slideInRight 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+}
+
+.toast-container.toast-success {
+  border-left-color: var(--main);
+}
+
+.toast-success .toast-icon {
+  color: var(--main);
+}
+
+.toast-container.toast-error {
+  border-left-color: var(--error);
+}
+
+.toast-error .toast-icon {
+  color: var(--error);
+}
+
+.toast-container .toast-icon {
+  font-size: 1.5rem;
+  margin-right: 15px;
+}
+
+.toast-container .toast-body p {
+  margin: 0;
+  font-size: 1rem;
+  color: #333;
+  font-weight: 500;
+}
+
+.toast-container .toast-close {
+  margin-left: auto;
+  cursor: pointer;
+  color: #aaa;
+  font-size: 1.2rem;
+  padding-left: 10px;
+  transition: color 0.3s;
+}
+
+.toast-container .toast-close:hover {
+  color: #333;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
 }
 
 /* =============================== PROFILE ================================= */
@@ -1169,13 +1255,14 @@ ul {
 .farm-img img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 0.3s ease;
+  border-radius: 10px;
 }
 
-.farm-card:hover .farm-img img {
+/* .farm-card:hover .farm-img img {
   transform: scale(1.05);
-}
+} */
 
 .area-info,
 .farm-info,
@@ -1279,7 +1366,7 @@ ul {
 }
 
 .season-footer .status-badge {
-  font-size: 1rem;
+  font-size: 0.8rem;
 }
 
 .status-badge.active {

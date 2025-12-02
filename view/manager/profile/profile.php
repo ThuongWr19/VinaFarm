@@ -1,10 +1,8 @@
 <?php
-$page_title = 'Thông tin cá nhân';
-
 $user_id = get_current_user_id();
-require_once __DIR__ . '/../../../models/NguoiDung.php';
+require_once __DIR__ . '/../../../app/models/NguoiDung.php';
 
-$user = NguoiDung::getByUserID($pdo, $user_id);
+$user = NguoiDungDao::getByUserID($pdo, $user_id);
 
 if (!$user) {
     echo "<div class='error-message'>Lỗi: Không tìm thấy thông tin người dùng.</div>";

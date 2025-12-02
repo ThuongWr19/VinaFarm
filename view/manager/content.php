@@ -1,4 +1,5 @@
 <div id="manager-page"> <?php
+    require_once __DIR__ . '/../components/sidebar.php';
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['farmIDSelect'])) {
 
         $_SESSION['currentFarmID'] = $_POST['farmIDSelect'];
@@ -8,21 +9,19 @@
         redirect('/manager/' . $sub_route);
     }
     $currentFarmID = $_SESSION['currentFarmID'] ?? null;
-    require_once __DIR__ . '/../components/sidebar.php';
-    require_once __DIR__ . '/../../models/nongtrai.php';
-    require_once __DIR__ . '/../../models/phieuthu.php';
-    require_once __DIR__ . '/../../models/phieuchi.php';
-    require_once __DIR__ . '/../../models/kho_vattu.php';
-    require_once __DIR__ . '/../../models/kho_nongsan.php';
-    require_once __DIR__ . '/../../models/muavu.php';
+    require_once __DIR__ . '/../../app/daos/NongTrai_dao.php';
+    require_once __DIR__ . '/../../app/daos/Kho_VatTu_dao.php';
+    require_once __DIR__ . '/../../app/daos/Kho_NongSan_dao.php';
+    require_once __DIR__ . '/../../app/daos/MuaVu_dao.php';
+    require_once __DIR__ . '/../../app/daos/TaiChinh_dao.php';
     $user_id = get_current_user_id();
-    $farmList = NongTrai::getAllByOwnerId($pdo, $user_id);
+    $farmList = NongTraiDao::getAllByOwnerId($pdo, $user_id);
     ?> <div id="content">
         <div id="top-bar">
             <button id="menu-toggle" class="sidebar-toggle-btn">
                 <i class="fa fa-bars"></i>
             </button>
-            <form class=" farm-dropdown" method="POST" action="">
+            <form class="farm-dropdown" method="POST" action="">
                 <button type="button" class="farm-dropdown-button"> <?php
                 $selectedFarmName = "Chọn Nông Trại";
                 if ($currentFarmID && !empty($farmList)) {
@@ -57,6 +56,15 @@
                 break;
             case 'canhtac':
                 require_once __DIR__ . '/manage/canhtac/canhtac.php';
+                break;
+            case 'vattu':
+                require_once __DIR__ . '/manage/vattu/vattu.php';
+                break;
+            case 'kho':
+                require_once __DIR__ . '/manage/khonongsan/kho.php';
+                break;
+            case 'taichinh':
+                require_once __DIR__ . '/manage/taichinh/taichinh.php';
                 break;
             case '':
             case 'nongtrai':

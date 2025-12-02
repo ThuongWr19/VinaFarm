@@ -1,65 +1,7 @@
 <?php
 
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["action"])) {
-    if ($_POST["action"] == "delete") {
-        $id = $_POST["id"];
-        NongTrai::delete($pdo, $id);
-        set_flash_message("success", "Đã xóa thành công!");
-    } elseif ($_POST["action"] == "add") {
-        $owner_id = $_POST["owner_id"];
-        $tenNongTrai = $_POST["ten_nong_trai"];
-        $diaChi = $_POST["dia_chi"];
-        $moTa = $_POST["mo_ta"];
-
-        $anhDaiDien = handleUploadImage("anh_dai_dien");
-        if (!$anhDaiDien) {
-            $anhDaiDien = "";
-        }
-
-        $newFarmId = NongTrai::create(
-            $pdo,
-            $tenNongTrai,
-            $diaChi,
-            $moTa,
-            $anhDaiDien,
-            "Hoạt động"
-        );
-
-        if ($newFarmId) {
-            $sqlLink = "INSERT INTO NGUOIDUNG_NONGTRAI (IDNguoidung, IDNongtrai, Vaitro) VALUES (?, ?, 'chủ')";
-            $stmtLink = $pdo->prepare($sqlLink);
-            $stmtLink->execute([$owner_id, $newFarmId]);
-        }
-        set_flash_message("success", "Đã thêm thành công!");
-    } elseif ($_POST["action"] == "edit") {
-        $id = $_POST["id"];
-        $tenNongTrai = $_POST["ten_nong_trai"];
-        $diaChi = $_POST["dia_chi"];
-        $moTa = $_POST["mo_ta"];
-        $trangThai = $_POST["trang_thai"];
-
-        $currentFarm = NongTrai::getById($pdo, $id);
-        $anhDaiDien = $currentFarm->anhDaiDien_URL;
-
-        $newImage = handleUploadImage("anh_dai_dien");
-        if ($newImage)
-            $anhDaiDien = $newImage;
-
-        NongTrai::update(
-            $pdo,
-            $id,
-            $tenNongTrai,
-            $diaChi,
-            $moTa,
-            $anhDaiDien,
-            $trangThai
-        );
-        set_flash_message("success", "Đã sửa thành công!");
-    }
-}
-
 $user_id = get_current_user_id();
-$farms = NongTrai::getAllByOwnerId($pdo, $user_id);
+$farms = NongTraiDao::getAllByOwnerId($pdo, $user_id);
 
 ?> 
 
@@ -78,8 +20,8 @@ $farms = NongTrai::getAllByOwnerId($pdo, $user_id);
     <?php else: ?> 
         <div class="cards" > 
             <?php foreach ($farms as $farm):
-                $imgUrl = !empty($farm->anhDaiDien_URL) ? BASE_PATH . $farm->anhDaiDien_URL : "https://placehold.co/600x400?text=No+Image";
-                $farmID = isset($farm->maNongTrai) ? $farm->maNongTrai : (isset($farm->IDNongTrai) ? $farm->IDNongTrai : $farm->IDNongTrai);
+                $imgUrl = !empty($farm->anhDaiDien_URL) ? BASE_PATH . '/public' . $farm->anhDaiDien_URL : "https://placehold.co/600x400?text=No+Image";
+                $farmID = isset($farm->maNongTrai) ? $farm->maNongTrai : (isset($farm->IDNongTrai) ?? $farm->IDNongTrai);
             ?> 
             <div class="farm-card">
                 <div class="farm-img">
@@ -100,7 +42,7 @@ $farms = NongTrai::getAllByOwnerId($pdo, $user_id);
                     <div class="farm-actions">
                         <button type="button" class="btn-edit" 
                                 onclick="openEditModal(this)" 
-                                data-id="<?php echo $farmID; ?>" 
+                                data-id="<?php echo e($farm->IDNongTrai); ?>" 
                                 data-name="<?php echo e($farm->TenNongTrai); ?>" 
                                 data-address="<?php echo e($farm->DiaChi); ?>" 
                                 data-desc="<?php echo e($farm->moTa); ?>" 
@@ -110,7 +52,7 @@ $farms = NongTrai::getAllByOwnerId($pdo, $user_id);
                         </button>
                         <button type="button" class="btn-delete" 
                                 onclick="openDeleteModal(this)" 
-                                data-id="<?php echo $farmID; ?>" 
+                                data-id="<?php echo e($farm->IDNongTrai); ?>" 
                                 data-name="<?php echo e($farm->TenNongTrai); ?>"
                         >
                             <i class="fa-solid fa-trash"></i> Xóa </button>

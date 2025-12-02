@@ -1,9 +1,9 @@
 
 
 <?php
-$recentActivities = NongTrai::getRecentActivity($pdo, $currentFarmID); 
-$upcomingHarvests = MuaVu::getUpcomingHarvests($pdo, $currentFarmID);
-$lowStockSupplies = KhoVattu::LietKeDSTonKhoVT($pdo, $currentFarmID, 10);
+$hoatDongGanDay = NongTraiDao::hoatDongGanDay($pdo, $currentFarmID); 
+$vuMuaSapThuHoach = MuaVuDao::vuMuaSapThuHoach($pdo, $currentFarmID);
+$tonKhoSapHet = Kho_VatTuDao::tonKhoSapHet($pdo, $currentFarmID, 10);
 
 $labels = [];
 $thuData = [];
@@ -19,8 +19,8 @@ for ($i = 5; $i >= 0; $i--) {
     $chiData[] = 0;
 }
 
-$thuSQL = PhieuThu::tienTongThu6THang($pdo, $currentFarmID);
-$chiSQL = PhieuChi::tienTongChi6THang($pdo, $currentFarmID);
+$thuSQL = TaiChinhDao::thongKe6Thang($pdo, $currentFarmID, 'Thu');
+$chiSQL = TaiChinhDao::thongKe6Thang($pdo, $currentFarmID, 'Chi');
 
 foreach ($thuSQL as $row) {
     $key = $row["Nam"] . "-" . $row["Thang"];
@@ -41,13 +41,13 @@ $labelsJSON = json_encode($labels);
 $thuDataJSON = json_encode($thuData);
 $chiDataJSON = json_encode($chiData);
 
-$khoNongSanData = KhoNongSan::getInStockByNongTraiId($pdo, $currentFarmID);
+$khoNongSanData = Kho_NongSanDao::getInStockByNongTraiId($pdo, $currentFarmID);
 
 if (!$currentFarmID) {
     echo "<h1>Tổng quan</h1>";
     echo '<p style="color:red;">Vui lòng chọn một nông trại từ thanh bên trên để xem tổng quan chi tiết.</p>';
 } else {
-    $farm = NongTrai::getById($pdo, $currentFarmID);
+    $farm = NongTraiDao::getById($pdo, $currentFarmID);
     $currentFarmName = $farm->TenNongTrai;
 
     if (!$farm) {
@@ -63,7 +63,7 @@ if (!$currentFarmID) {
         <a href="<?php echo BASE_PATH; ?>/manager/taichinh">
             <div class="card-icon"><i class="fa-solid fa-wallet"></i></div>
             <div class="card-Info">
-                <h4>Lợi nhuận ròng <br>(30 ngày)</h4> <?php echo loiNhuan30Ngay($pdo,$currentFarmID); ?>
+                <h4>Lợi nhuận ròng <br>(30 ngày)</h4> <?php echo NongTraiDao::loiNhuan30Ngay($pdo,$currentFarmID); ?>
             </div>
         </a>
     </div>
@@ -72,7 +72,7 @@ if (!$currentFarmID) {
             <div class="card-icon"><i class="fa-solid fa-seedling"></i></div>
             <div class="card-Info">
                 <h4>Mùa vụ<br>đang canh tác</h4>
-                <p><?php echo soVuMuaCanhTac($pdo, $currentFarmID); ?></p>
+                <p><?php echo MuaVuDao::soLuongVMHoatDong($pdo, $currentFarmID); ?></p>
             </div>
         </a>
     </div>
@@ -81,7 +81,7 @@ if (!$currentFarmID) {
             <div class="card-icon"><i class="fa-solid fa-people-group"></i></div>
             <div class="card-Info">
                 <h4>Nhân sự<br>tại trang trại</h4>
-                <p><?php echo soNhanSu($pdo, $currentFarmID); ?></p>
+                <p><?php echo NongTraiDao::demSoLuongNV($pdo, $currentFarmID); ?> Người</p>
             </div>
         </a>
     </div>
@@ -90,7 +90,7 @@ if (!$currentFarmID) {
             <div class="card-icon"><i class="fa-solid fa-box-archive"></i></div>
             <div class="card-Info">
                 <h4>Số vật tư</h4>
-                <p><?php echo soVatTuSapHet($pdo, $currentFarmID); ?></p>
+                <p><?php echo Kho_VatTuDao::demSoLuongTonKhoVT($pdo, $currentFarmID); ?> cảnh báo</p>
             </div>
         </a>
     </div>
@@ -111,15 +111,17 @@ if (!$currentFarmID) {
             <?php else: ?> 
                 <?php foreach ($khoNongSanData as $item): ?> 
                     <li>
-                        <div class="stock-name"> <?php echo e($item["tennongsan"]); ?> (<?php echo e($item["Loai"]); ?>) 
+                        <div class="stock-name"> 
+                            <?php echo e($item["tennongsan"] ?? $item["TenNongSan"] ?? ''); ?> 
+                            (<?php echo e($item["Loai"] ?? $item["loai"] ?? ''); ?>) 
                             <span>Vị trí: <?php echo e($item["mota_vitri"] ?? "Chưa xác định"); ?></span>
                         </div>
                         <div class="stock-qty"> 
-                            <?php echo e(number_format($item["SoLuongTon"])); ?>
-                            <?php echo e($item["donvitinh"]); ?> 
+                            <?php echo number_format($item["SoLuongTon"] ?? $item["soluongton"] ?? 0); ?>
+                            <?php echo e($item["donvitinh"] ?? ''); ?> 
                         </div>
                     </li> 
-                <?php endforeach; ?> 
+                <?php endforeach; ?>
             <?php endif; ?> 
         </ul>
     </div>
@@ -129,10 +131,10 @@ if (!$currentFarmID) {
     <div class="dashboard-col-1">
         <h3>Vụ mùa sắp thu hoạch</h3>
         <ul class="stock-list"> 
-            <?php if (empty($upcomingHarvests)): ?> 
+            <?php if (empty($vuMuaSapThuHoach)): ?> 
                 <li>Không có vụ mùa nào sắp thu hoạch.</li> 
                 <?php else: ?> 
-                    <?php foreach ($upcomingHarvests as $vuMua): ?> 
+                    <?php foreach ($vuMuaSapThuHoach as $vuMua): ?> 
                         <li>
                             <div class="stock-name"> 
                                 <?php echo e($vuMua["tenmuavu"]); ?> 
@@ -152,10 +154,10 @@ if (!$currentFarmID) {
     <div class="dashboard-col-2">
         <h3>Cảnh báo tồn kho Vật tư</h3>
         <ul class="stock-list"> 
-            <?php if (empty($lowStockSupplies)): ?> 
+            <?php if (empty($tonKhoSapHet)): ?> 
                 <li>Kho vật tư đã đầy đủ.</li>
             <?php else: ?> 
-                <?php foreach ($lowStockSupplies as $item): ?> 
+                <?php foreach ($tonKhoSapHet as $item): ?> 
                     <li>
                         <div class="stock-name"> 
                             <?php echo e($item["ten_vattu"]); ?> 
@@ -172,11 +174,11 @@ if (!$currentFarmID) {
 </div> 
 
 <div class="timeline">
-    <h3>Nhật ký hoạt động Gần đây</h3> 
-    <?php if (empty($recentActivities)): ?> 
+    <h3>Nhật ký hoạt động gần đây</h3> 
+    <?php if (empty($hoatDongGanDay)): ?> 
         <p>Không có hoạt động nào gần đây.</p> 
     <?php else: ?> 
-        <?php foreach ($recentActivities as $activity): ?> 
+        <?php foreach ($hoatDongGanDay as $activity): ?> 
             <div class="timeline-item">
                 <div class="timeline-date"> 
                     <?php echo e(date("d/m/Y", strtotime($activity["Ngay"]))); ?> 

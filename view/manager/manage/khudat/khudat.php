@@ -1,15 +1,14 @@
-<link rel="stylesheet" href="<?php echo BASE_PATH; ?>/public/styles/khudat.css">
 
 <?php
-require_once __DIR__ . "/../../../../models/khudat.php";
-require_once __DIR__ . "/../../../../models/nongtrai.php";
+require_once __DIR__ . "/../../../../app/daos/KhuDat_dao.php";
+require_once __DIR__ . "/../../../../app/daos/NongTrai_dao.php";
 
 $currentFarmID = $_SESSION["currentFarmID"] ?? null;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["action"])) {
     if ($_POST["action"] == "delete") {
         $id = $_POST["id"];
-        KhuDat::delete($pdo, $id);
+        KhuDatDao::delete($pdo, $id);
     } elseif ($_POST["action"] == "add") {
         $tenKhuDat = $_POST["tenKhuDat"];
         $dienTich = $_POST["dienTich"];
@@ -21,7 +20,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["action"])) {
         $idNongTrai = $currentFarmID ?? $_POST["id_nong_trai"];
 
         if ($idNongTrai) {
-            KhuDat::create($pdo, 
+            KhuDatDao::create($pdo, 
                     $tenKhuDat, 
                     $dienTich, 
                     $loaiKhuDat, 
@@ -40,7 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["action"])) {
         $viTri = $_POST["viTri"];
         $dacDiemDat = $_POST["dacDiemDat"];
 
-        KhuDat::update($pdo, $id, 
+        KhuDatDao::update($pdo, $id, 
             $tenKhuDat, 
             $dienTich, 
           $loaiKhuDat,
@@ -52,13 +51,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["action"])) {
 }
 
 $user_id = get_current_user_id();
-$currentFarmName = $currentFarmID != null ? NongTrai::getById($pdo, $currentFarmID)->TenNongTrai : '';
-$dsKhuDat = KhuDat::getAllByNongTraiId($pdo, $currentFarmID);
+$currentFarmName = $currentFarmID != null ? NongTraiDao::getById($pdo, $currentFarmID)->TenNongTrai : '';
+$dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
 
 ?> 
 
 <div id="manage-area-page">
     <div class="area-list-container"> 
+    <?php display_flash_message(); ?> 
         <?php if (!$currentFarmID): ?> 
         <div style="text-align: center; padding: 50px; color: #666;">
             <i class="fa-solid fa-store-slash" style="font-size: 3rem; margin-bottom: 20px; color: #ccc;"></i>
@@ -210,7 +210,7 @@ $dsKhuDat = KhuDat::getAllByNongTraiId($pdo, $currentFarmID);
                         </select>
                         <label>Trạng thái</label>
                         <select name="trangThai" id="edit-trangthai">
-                            <option value="Đang canh tác">Sẵn sàng</option>
+                            <option value="Sẵn sàng">Sẵn sàng</option>
                             <option value="Đang canh tác">Đang canh tác</option>
                             <option value="Đang xử lý đất">Đang xử lý đất</option>
                             <option value="Bảo trì">Bảo trì</option>
