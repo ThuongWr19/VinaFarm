@@ -57,17 +57,17 @@ if ($currentFarmID) {
             <?php else: ?> 
                 <div class="cards"> 
                     <?php foreach ($allSeasons as $season): ?> 
-                        <div class="season-card">
-                            <div class="season-icon-wrapper">
+                        <div class="card" style="padding: 0 5px;">
+                            <div class="card-icon-wrapper">
                                 <i class="fa-solid fa-leaf-maple"></i>
                             </div>
-                            <div class="season-info">
-                                <h4 class="season-name"><?php echo e($season->tenmuavu); ?></h4>
+                            <div class="card-info">
+                                <h4 class="card-name"><?php echo e($season->tenmuavu); ?></h4>
                                 
-                                <p class="season-detail">
+                                <p class="card-detail">
                                     <span style="color: var(--sub); font-weight: 600;">
-                                    <i class="fa-solid fa-map-location-dot"></i> 
-                                    <?php echo e($season->TenKhuDatParent); ?>
+                                        <i class="fa-solid fa-map-location-dot"></i> 
+                                        <?php echo e($season->TenKhuDatParent); ?>
                                     </span>
                                     <span>
                                         <i class="fa-solid fa-calendar"></i> Ngày bắt đầu: 
@@ -87,8 +87,8 @@ if ($currentFarmID) {
                                     </span>
                                 </p>
                             </div>
-                            <div class="season-footer">
-                                <div class="season-actions" style="width: 100%; justify-content: space-around;">
+                            <div class="card-footer">
+                                <div class="card-actions" style="width: 100%; justify-content: space-around;">
                                     <span class="status-badge <?php echo $season->trangthai == "Đang trồng" ? "inactive" : ($season->trangthai == "Đã thu hoạch" ? "active" : "decline"); ?>"> 
                                         <?php echo e($season->trangthai); ?> 
                                     </span>
@@ -125,12 +125,6 @@ if ($currentFarmID) {
                 <div class="popup-content">
                     <form action="" method="POST">
                         <input type="hidden" name="action" value="add"> 
-                        <?php if (isset($currentFarmName)): ?> 
-                            <div style="margin-bottom: 15px; padding: 10px; background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 5px; color: #2e7d32;">
-                                <i class="fa-solid fa-seedling"></i> Đang thêm vào: 
-                                <b><?php echo e($currentFarmName); ?></b>
-                            </div> 
-                        <?php endif; ?> 
                         <label>Chọn khu đất canh tác (*)</label>
                         <select name="id_khu_dat" required>
                             <option value="">-- Chọn khu đất --</option> 

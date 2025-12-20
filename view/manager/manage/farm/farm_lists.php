@@ -3,66 +3,50 @@
 $user_id = get_current_user_id();
 $farms = NongTraiDao::getAllByOwnerId($pdo, $user_id);
 
-?> 
-
-<div class="farm-list-container"> 
-    <?php display_flash_message(); ?> 
-    <div class="toolbar">
+?>
+<div class="farm-list-container">
+    <?php display_flash_message(); ?>
+    <div class="toolbar" style="justify-content: flex-end;">
         <button class="btn-add-new" onclick="openModal('modal-add')">
-            <i class="fa-solid fa-plus"></i> Thêm trang trại mới 
-        </button>
-    </div> 
-    
-    <?php if (empty($farms)): ?> 
+            <i class="fa-solid fa-plus"></i> Thêm trang trại mới </button>
+    </div>
+    <?php if (empty($farms)): ?>
         <div style="text-align: center; width: 100%; padding: 20px;">
             <p>Không có nông trại nào được sở hữu.</p>
-        </div> 
-    <?php else: ?> 
-        <div class="cards" > 
+        </div>
+    <?php else: ?>
+        <div class="cards">
             <?php foreach ($farms as $farm):
-                $imgUrl = !empty($farm->anhDaiDien_URL) ? BASE_PATH . '/public' . $farm->anhDaiDien_URL : "https://placehold.co/600x400?text=No+Image";
+                $imgUrl = !empty($farm->anhDaiDien_URL) ? BASE_PATH . '/public' . $farm->anhDaiDien_URL : "/public/assets/logo.png";
                 $farmID = isset($farm->maNongTrai) ? $farm->maNongTrai : (isset($farm->IDNongTrai) ?? $farm->IDNongTrai);
-            ?> 
-            <div class="farm-card">
-                <div class="farm-img">
-                    <img src="<?php echo $imgUrl; ?>" alt="<?php echo e($farm->TenNongTrai); ?>">
-                </div>
-                <div class="farm-info">
-                    <h4 class="farm-name"><?php echo e($farm->TenNongTrai); ?></h4>
-                    <p class="farm-address">
-                        <i class="fa-solid fa-location-dot"></i> 
-                        <?php echo e($farm->DiaChi); ?>
-                    </p>
-                    <p class="farm-desc"><?php echo e($farm->moTa); ?></p>
-                </div>
-                <div class="farm-footer">
-                    <span class="status-badge <?php echo $farm->trangThai == "Hoạt động" ? "active" : ($farm->trangThai == "Ngưng hoạt động" ? "inactive" : "maintenance"); ?>"> 
-                        <?php echo e($farm->trangThai); ?> 
-                    </span>
-                    <div class="farm-actions">
-                        <button type="button" class="btn-edit" 
-                                onclick="openEditModal(this)" 
-                                data-id="<?php echo e($farm->IDNongTrai); ?>" 
-                                data-name="<?php echo e($farm->TenNongTrai); ?>" 
-                                data-address="<?php echo e($farm->DiaChi); ?>" 
-                                data-desc="<?php echo e($farm->moTa); ?>" 
-                                data-img="<?php echo $imgUrl; ?>" 
-                                data-status="<?php echo e($farm->trangThai); ?>">
-                            <i class="fa-solid fa-pen-to-square"></i> Sửa 
-                        </button>
-                        <button type="button" class="btn-delete" 
-                                onclick="openDeleteModal(this)" 
-                                data-id="<?php echo e($farm->IDNongTrai); ?>" 
-                                data-name="<?php echo e($farm->TenNongTrai); ?>"
-                        >
-                            <i class="fa-solid fa-trash"></i> Xóa </button>
+                ?>
+                <div class="card">
+                    <div class="farm-img">
+                        <img src="<?php echo $imgUrl; ?>" alt="<?php echo e($farm->TenNongTrai); ?>">
+                    </div>
+                    <div class="card-info">
+                        <h4 class="card-name"><?php echo e($farm->TenNongTrai); ?></h4>
+                        <p class="farm-address">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <?php echo e($farm->DiaChi); ?>
+                        </p>
+                        <p class="farm-desc"><?php echo e($farm->moTa); ?></p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="status-badge <?php echo $farm->trangThai == "Hoạt động" ? "active" : ($farm->trangThai == "Ngưng hoạt động" ? "inactive" : "maintenance"); ?>">
+                            <?php echo e($farm->trangThai); ?>
+                        </span>
+                        <div class="card-actions">
+                            <button type="button" class="btn-edit" onclick="openEditModal(this)" data-id="<?php echo e($farm->IDNongTrai); ?>" data-name="<?php echo e($farm->TenNongTrai); ?>" data-address="<?php echo e($farm->DiaChi); ?>" data-desc="<?php echo e($farm->moTa); ?>" data-img="<?php echo $imgUrl; ?>" data-status="<?php echo e($farm->trangThai); ?>">
+                                <i class="fa-solid fa-pen-to-square"></i> Sửa </button>
+                            <button type="button" class="btn-delete" onclick="openDeleteModal(this)" data-id="<?php echo e($farm->IDNongTrai); ?>" data-name="<?php echo e($farm->TenNongTrai); ?>">
+                                <i class="fa-solid fa-trash"></i> Xóa </button>
+                        </div>
                     </div>
                 </div>
-            </div> 
-            <?php endforeach; ?> 
-
-        </div> 
-    <?php endif; ?> 
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
     <div id="modal-add" class="overlay-css">
         <div class="popup">
             <div class="popup-header">
@@ -148,40 +132,40 @@ $farms = NongTraiDao::getAllByOwnerId($pdo, $user_id);
     </div>
 </div>
 <script>
-function openModal(modalId) {
-    document.getElementById(modalId).classList.add('show');
-}
-
-function closeModal(modalId) {
-    document.getElementById(modalId).classList.remove('show');
-}
-window.onclick = function(event) {
-    if (event.target.classList.contains('overlay-css')) {
-        event.target.classList.remove('show');
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('show');
     }
-}
 
-function openEditModal(button) {
-    const id = button.getAttribute('data-id');
-    const name = button.getAttribute('data-name');
-    const address = button.getAttribute('data-address');
-    const desc = button.getAttribute('data-desc');
-    const imgUrl = button.getAttribute('data-img');
-    const status = button.getAttribute('data-status');
-    document.getElementById('edit-id').value = id;
-    document.getElementById('edit-name').value = name;
-    document.getElementById('edit-address').value = address;
-    document.getElementById('edit-desc').value = desc;
-    document.getElementById('edit-img-preview').src = imgUrl;
-    document.getElementById('edit-status').value = status;
-    openModal('modal-edit');
-}
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('show');
+    }
+    window.onclick = function (event) {
+        if (event.target.classList.contains('overlay-css')) {
+            event.target.classList.remove('show');
+        }
+    }
 
-function openDeleteModal(button) {
-    const id = button.getAttribute('data-id');
-    const name = button.getAttribute('data-name');
-    document.getElementById('delete-id').value = id;
-    document.getElementById('delete-name').innerText = name;
-    openModal('modal-delete');
-}
+    function openEditModal(button) {
+        const id = button.getAttribute('data-id');
+        const name = button.getAttribute('data-name');
+        const address = button.getAttribute('data-address');
+        const desc = button.getAttribute('data-desc');
+        const imgUrl = button.getAttribute('data-img');
+        const status = button.getAttribute('data-status');
+        document.getElementById('edit-id').value = id;
+        document.getElementById('edit-name').value = name;
+        document.getElementById('edit-address').value = address;
+        document.getElementById('edit-desc').value = desc;
+        document.getElementById('edit-img-preview').src = imgUrl;
+        document.getElementById('edit-status').value = status;
+        openModal('modal-edit');
+    }
+
+    function openDeleteModal(button) {
+        const id = button.getAttribute('data-id');
+        const name = button.getAttribute('data-name');
+        document.getElementById('delete-id').value = id;
+        document.getElementById('delete-name').innerText = name;
+        openModal('modal-delete');
+    }
 </script>

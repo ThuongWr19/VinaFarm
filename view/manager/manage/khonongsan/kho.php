@@ -40,21 +40,21 @@ if ($currentFarmID) {
         <?php else: ?>
             <div class="cards">
                 <?php foreach ($kho as $item): ?>
-                <div class="season-card">
-                    <div class="season-icon-wrapper" style="background:#fff3e0; color: #ff9800;">
+                <div class="card">
+                    <div class="card-icon-wrapper" style="background:#fff3e0; color: #ff9800;">
                         <i class="fa-solid fa-sack-dollar" style="font-size:3rem;"></i>
                     </div>
-                    <div class="season-info">
-                        <h4 class="season-name"><?php echo e($item['tennongsan']); ?></h4>
+                    <div class="card-info">
+                        <h4 class="card-name"><?php echo e($item['tennongsan']); ?></h4>
                         <span class="status-badge active" style="width:fit-content; margin-bottom:5px;"><?php echo e($item['Loai']); ?></span>
-                        <p class="season-detail">
+                        <p class="card-detail">
                             <span><i class="fa-solid fa-weight-scale"></i> Tồn kho: 
                                 <b style="font-size:1.2rem; color:var(--main);"><?php echo number_format($item['SoLuongTon']); ?> <?php echo e($item['donvitinh']); ?></b>
                             </span>
                             <span><i class="fa-solid fa-location-dot"></i> Vị trí: <?php echo e($item['mota_vitri']); ?></span>
                         </p>
                     </div>
-                    <div class="season-footer">
+                    <div class="card-footer">
                         <button class="btn-add-new" style="width:100%; justify-content:center; background-color:#ff9800;" 
                             onclick="openSellModal('<?php echo $item['IDNongsan']; ?>', '<?php echo e($item['tennongsan']); ?>', '<?php echo $item['Loai']; ?>', '<?php echo e($item['donvitinh']); ?>', '<?php echo $item['SoLuongTon']; ?>')">
                             <i class="fa-solid fa-cart-shopping"></i> Xuất Bán
@@ -76,17 +76,17 @@ if ($currentFarmID) {
             <?php foreach ($allNongSan as $ns): 
                 $img = !empty($ns->anhDaiDien_URL) ? BASE_PATH. '/public' . $ns->anhDaiDien_URL :  BASE_PATH. '/public/assets/logo.png';
             ?>
-            <div class="season-card">
-                 <div class="season-icon-wrapper" style="height: 150px; padding:0; overflow:hidden;">
+            <div class="card">
+                 <div class="card-icon-wrapper" style="height: 150px; padding:0; overflow:hidden;">
                     <img src="<?php echo $img; ?>" style="width: 100%; height: 100%; object-fit: cover;">
                  </div>
-                 <div class="season-info">
-                    <h4 class="season-name"><?php echo e($ns->tenNongSan); ?></h4>
+                 <div class="card-info">
+                    <h4 class="card-name"><?php echo e($ns->tenNongSan); ?></h4>
                     <small>Đơn vị tính: <b><?php echo e($ns->donViTinh); ?></b></small>
                     <p style="font-size: 0.9rem; margin-top: 5px; color:#666;"><?php echo e($ns->moTa); ?></p>
                  </div>
-                 <div class="season-footer">
-                    <div class="season-actions" style="width:100%; justify-content: flex-end;">
+                 <div class="card-footer">
+                    <div class="card-actions" style="width:100%; justify-content: flex-end;">
                          <button class="btn-edit" onclick="openEditNongSan(this)" 
                             data-id="<?php echo $ns->IDNongsan; ?>"
                             data-name="<?php echo e($ns->tenNongSan); ?>"
@@ -218,6 +218,13 @@ if ($currentFarmID) {
         document.getElementById('ban-dvt').innerText = dvt;
         document.getElementById('ban-qty').max = maxQty;
         openModal('modal-ban');
+    }
+
+    
+    window.onclick = function(e) {
+        if (e.target.classList.contains('overlay-css')) {
+            e.target.classList.remove('show');
+        }
     }
 
     function calcTotal() {

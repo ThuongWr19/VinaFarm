@@ -5,6 +5,18 @@ $hoatDongGanDay = NongTraiDao::hoatDongGanDay($pdo, $currentFarmID);
 $vuMuaSapThuHoach = MuaVuDao::vuMuaSapThuHoach($pdo, $currentFarmID);
 $tonKhoSapHet = Kho_VatTuDao::tonKhoSapHet($pdo, $currentFarmID, 10);
 
+$data = TaiChinhDao::getDuLieuTaiChinh($pdo, $currentFarmID);
+
+$tongThu = 0; 
+$tongChi = 0;
+foreach($data as $d) {
+    if($d['loaiphieu'] == 'Thu') $tongThu += $d['sotien'];
+    else $tongChi += $d['sotien'];
+}
+$loiNhuan = $tongThu - $tongChi;
+
+$loiNhuanColor = $loiNhuan > 0 ? 'var(--main)': 'var(--error)';
+
 $labels = [];
 $thuData = [];
 $chiData = [];
@@ -63,7 +75,7 @@ if (!$currentFarmID) {
         <a href="<?php echo BASE_PATH; ?>/manager/taichinh">
             <div class="card-icon"><i class="fa-solid fa-wallet"></i></div>
             <div class="card-Info">
-                <h4>Lợi nhuận ròng <br>(30 ngày)</h4> <?php echo NongTraiDao::loiNhuan30Ngay($pdo,$currentFarmID); ?>
+                <h4>Lợi nhuận ròng <br>(30 ngày)</h4> <p style="color:<?php echo $loiNhuanColor; ?>"><?php echo number_format($loiNhuan); ?> đ</p>
             </div>
         </a>
     </div>
@@ -72,7 +84,7 @@ if (!$currentFarmID) {
             <div class="card-icon"><i class="fa-solid fa-seedling"></i></div>
             <div class="card-Info">
                 <h4>Mùa vụ<br>đang canh tác</h4>
-                <p><?php echo MuaVuDao::soLuongVMHoatDong($pdo, $currentFarmID); ?></p>
+                <p><?php echo MuaVuDao::soLuongVMHoatDong($pdo, $currentFarmID); ?> Mùa</p>
             </div>
         </a>
     </div>

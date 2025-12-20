@@ -165,24 +165,26 @@ class NongTraiDao {
 
     public static function loiNhuan30Ngay($pdo, $nongTraiId) {
         $stmtThu = $pdo->prepare("select sum(val) from (
-            select dathanhtoan as val from phieuxuatnongsan where idnongtrai = ? and ngayxuat >= date_sub(NOW(), interval 30 DAY)
+            select dathanhtoan as val from phieuxuatnongsan where idnongtrai = ? and ngayxuat >= date_sub(now(), interval 30 day)
             union all
-            select sotien as val from thuchi_khac where idnongtrai = ? and loaiphieu = 'Thu' and ngaylap >= date_sub(NOW(), interval 30 DAY)
-        ) as T");
+            select sotien as val from taichinh where idnongtrai = ? and loaiphieu = 'Thu' and ngaylap >= date_sub(now(), interval 30 day)
+        ) as t");
         $stmtThu->execute([$nongTraiId, $nongTraiId]);
         $tongThu = $stmtThu->fetchColumn() ?? 0;
 
         $stmtChi = $pdo->prepare("select sum(val) from (
-            select dathanhtoan as val from phieunhapvattu where idnongtrai = ? and ngaynhap >= date_sub(NOW(), interval 30 DAY)
+            select dathanhtoan as val from phieunhapvattu where idnongtrai = ? and ngaynhap >= date_sub(now(), interval 30 day)
             union all
-            select sotien as val from thuchi_khac where idnongtrai = ? and loaiphieu = 'Chi' and ngaylap >= date_sub(NOW(), interval 30 DAY)
-        ) as T");
+            select sotien as val from taichinh where idnongtrai = ? and loaiphieu = 'Chi' and ngaylap >= date_sub(now(), interval 30 day)
+        ) as t");
         $stmtChi->execute([$nongTraiId, $nongTraiId]);
         $tongChi = $stmtChi->fetchColumn() ?? 0;
 
+        // tính lợi nhuận ròng
         $loiNhuan = $tongThu - $tongChi;
         $color = $loiNhuan >= 0 ? '#3e5f44' : '#f44336';
         $dau = $loiNhuan > 0 ? '+' : '';
+        
         return "<p style='color: $color; font-weight: bold;'>$dau" . number_format($loiNhuan) . " đ</p>";
     }
 }

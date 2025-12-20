@@ -1,21 +1,17 @@
 <?php
 
-define('DB_HOST', 'onehost-wphn032504.000nethost.com:3306');
-define('DB_NAME', 'yszljgwehosting_VinaFarm'); 
-define('DB_USER', 'yszljgwehosting_root');
-define('DB_PASS', 'Abc123@@');
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'vinafarm'); 
+define('DB_USER', 'root');
+define('DB_PASS', '');
 
-$script_name = $_SERVER['SCRIPT_NAME'];
+$protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https://" : "http://";
 
-$base_path = dirname($script_name);
+$host = $_SERVER['HTTP_HOST'];
 
-$base_path = str_replace('\\', '/', $base_path);
+$scriptName = dirname($_SERVER['SCRIPT_NAME']);
+$path = ($scriptName === '/' || $scriptName === '\\') ? '' : $scriptName . '';
 
-if ($base_path === '/' || $base_path === '.') {
-    $base_path = '';
-}
-
-$base_path = rtrim($base_path, '/');
-define('BASE_PATH', $base_path);
+define('BASE_PATH', $path);
 
 ?>

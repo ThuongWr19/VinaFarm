@@ -68,8 +68,8 @@ function display_flash_message()
                 if (toast) {
                     document.body.appendChild(toast);
                     
-                    // 3s
-                    setTimeout(removeToast, 3000);
+                    // 8s
+                    setTimeout(removeToast, 8000);
                 }
             })();
         </script>

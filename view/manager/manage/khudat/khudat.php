@@ -1,59 +1,9 @@
 
 <?php
-require_once __DIR__ . "/../../../../app/daos/KhuDat_dao.php";
-require_once __DIR__ . "/../../../../app/daos/NongTrai_dao.php";
-
-$currentFarmID = $_SESSION["currentFarmID"] ?? null;
-
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["action"])) {
-    if ($_POST["action"] == "delete") {
-        $id = $_POST["id"];
-        KhuDatDao::delete($pdo, $id);
-    } elseif ($_POST["action"] == "add") {
-        $tenKhuDat = $_POST["tenKhuDat"];
-        $dienTich = $_POST["dienTich"];
-        $loaiKhuDat = $_POST["loaiKhuDat"];
-        $trangThai = 'Sẵn sàng';
-        $viTri = $_POST["viTri"];
-        $dacDiemDat = $_POST["dacDiemDat"];
-
-        $idNongTrai = $currentFarmID ?? $_POST["id_nong_trai"];
-
-        if ($idNongTrai) {
-            KhuDatDao::create($pdo, 
-                    $tenKhuDat, 
-                    $dienTich, 
-                    $loaiKhuDat, 
-                    $trangThai, 
-                    $viTri, 
-                    $dacDiemDat, 
-                    $idNongTrai
-            );
-        }
-    } elseif ($_POST["action"] == "edit") {
-        $id = $_POST["id"];
-        $tenKhuDat = $_POST["tenKhuDat"];
-        $dienTich = $_POST["dienTich"];
-        $loaiKhuDat = $_POST["loaiKhuDat"];
-        $trangThai = $_POST['trangThai'];
-        $viTri = $_POST["viTri"];
-        $dacDiemDat = $_POST["dacDiemDat"];
-
-        KhuDatDao::update($pdo, $id, 
-            $tenKhuDat, 
-            $dienTich, 
-          $loaiKhuDat,
-            $trangThai, 
-                $viTri, 
-                $dacDiemDat
-        );
-    }
-}
 
 $user_id = get_current_user_id();
 $currentFarmName = $currentFarmID != null ? NongTraiDao::getById($pdo, $currentFarmID)->TenNongTrai : '';
 $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
-
 ?> 
 
 <div id="manage-area-page">
@@ -84,13 +34,13 @@ $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
         <?php else: ?> 
             <div class="cards"> 
                 <?php foreach ( $dsKhuDat as $khuDat ): ?> 
-                <div class="area-card">
-                    <div class="area-icon-wrapper">
+                <div class="card">
+                    <div class="card-icon-wrapper">
                         <i class="fa-solid fa-layer-group"></i>
                     </div>
-                    <div class="area-info">
-                        <h4 class="area-name"><?php echo e($khuDat->tenkhudat); ?></h4>
-                        <p class="area-detail">
+                    <div class="card-info">
+                        <h4 class="card-name"><?php echo e($khuDat->tenkhudat); ?></h4>
+                        <p class="card-detail">
                             <span>
                                 <i class="fa-solid fa-ruler-combined"></i> Diện tích: 
                                 <b>
@@ -117,8 +67,8 @@ $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
                             </span>
                         </p>
                     </div>
-                    <div class="area-footer">
-                        <div class="area-actions" style="width: 100%; justify-content: space-between;">
+                    <div class="card-footer">
+                        <div class="card-actions" style="width: 100%; justify-content: space-between;">
                             <span class="status-badge <?php echo $khuDat->trangThai == "Đang xử lý đất" || $khuDat->trangThai == "Đang canh tác"  ? "inactive" : ($khuDat->trangThai == "Sẵn sàng" ? "active" : "decline"); ?>"> 
                                         <?php echo e($khuDat->trangThai); ?> 
                             </span>

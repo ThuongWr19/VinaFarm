@@ -41,6 +41,9 @@ switch($action){
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
         <title>VinaFarm</title>
         <link rel="icon" href="<?php echo BASE_PATH ?>/public/assets/favicon.ico" type="image/x-icon">
         <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/public/styles/styles.css">
@@ -48,7 +51,8 @@ switch($action){
         
     </head>
 
-    <body> <?php
+    <body> 
+<?php
         switch ($main_route) { 
     case 'login':
         $authController->login();
@@ -57,7 +61,7 @@ switch($action){
         
     case 'register':
         $authController->register();
-        require_once __DIR__ . '/view/auth/login.php';
+        require_once __DIR__ . '/view/auth/register.php';
         break;
     
     case 'manager':
@@ -113,6 +117,7 @@ switch($action){
         require_once __DIR__ . '/view/home.php';
         break;
 }
-        ?> </body>
+?> 
+</body>
 
 </html>
