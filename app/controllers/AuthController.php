@@ -31,6 +31,7 @@ class AuthController {
     public function register() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $username = $_POST['username'] ?? '';
+            $fullname = $_POST['fullname'] ?? '';
             $password = $_POST['password'] ?? '';
             $password_confirm = $_POST['password_confirm'] ?? '';
 
@@ -50,7 +51,7 @@ class AuthController {
             }
 
             $hashed_password = password_hash($password, PASSWORD_BCRYPT);
-            $success = NguoiDungDao::create($this->pdo, $username, $hashed_password);
+            $success = NguoiDungDao::create($this->pdo, $username,$hashed_password, $fullname);
 
             if ($success) {
                 set_flash_message('success', 'Đăng ký thành công! Vui lòng đăng nhập.');
@@ -75,10 +76,10 @@ class AuthController {
             $new_password = $_POST['new_password'] ?? '';
             $confirm_password = $_POST['confirm_password'] ?? '';
             
-            NguoiDungDao::updateInfo($this->pdo, $user_id, $hoten, $sdt, $email);
+            NguoiDungDao::updateUser($this->pdo, $user_id, $hoten, $sdt, $email);
 
             if (!empty($current_password) && !empty($new_password)) {
-                $currentUser = NguoiDungDao::getByUserID($this->pdo, $user_id);
+                $currentUser = NguoiDungDao::getById($this->pdo, $user_id);
                 
                 if (!$currentUser->verifyPassword($current_password)) {
                     set_flash_message('error', 'Mật khẩu hiện tại không đúng.');

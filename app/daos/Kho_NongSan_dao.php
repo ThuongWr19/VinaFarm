@@ -46,13 +46,6 @@ class Kho_NongSanDao{
         return $stmt->execute([$IDNongtrai, $IDNongsan, $Loai, $SoLuongTon, $mota_vitri]);
     }
 
-    public static function updateKho($pdo, $nongTraiId, $nongSanId, $loai, $soLuong)
-    {
-        $sql = "update kho_nongsan set SoLuongTon = ? where IDNongtrai = ? and IDNongsan = ? and Loai = ?";
-        $stmt = $pdo->prepare($sql);
-        return $stmt->execute([$soLuong, $nongTraiId, $nongSanId, $loai]);
-    }
-
     public static function update($pdo, $IDNongtrai, $IDNongsan, $Loai, $SoLuongTon, $mota_vitri)
     {
         $stmt = $pdo->prepare('update kho_nongsan set SoLuongTon = ?, mota_vitri = ? where IDNongtrai = ? and IDNongsan = ? and Loai = ?');
@@ -65,16 +58,95 @@ class Kho_NongSanDao{
         return $stmt->execute([$nongTraiId, $nongSanId, $loai]);
     }
 
+    public static function getLichSuXuatHang($pdo, $farmId) {
+        $sql = "SELECT p.*, n.tennongsan, n.donvitinh 
+                FROM phieuxuatnongsan p
+                JOIN nongsan n ON p.IDNongsan = n.IDNongsan
+                WHERE p.IDNongtrai = ? 
+                ORDER BY p.ngayxuat DESC";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$farmId]);
+        return $stmt->fetchAll(PDO::FETCH_OBJ);
+    }
+
+
+    public static function updateKho($pdo, $nongTraiId, $nongSanId, $loai, $soLuong)
+    {
+        $sql = "update kho_nongsan set SoLuongTon = ?, ngaycapnhat = NOW() where IDNongtrai = ? and IDNongsan = ? and Loai = ?";
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([$soLuong, $nongTraiId, $nongSanId, $loai]);
+    }
+
+    public static function importStock($pdo, $IDNongtrai, $IDNongsan, $Loai, $SoLuongThem, $mota_vitri)
+    {
+        // 1. Kiểm tra xem đã có hàng này trong kho chưa
+        $current = self::getById($pdo, $IDNongtrai, $IDNongsan, $Loai);
+
+        if ($current) {
+            // 2. Nếu có rồi -> Cộng dồn số lượng
+            $sql = "update kho_nongsan 
+                    set soluongton = soluongton + ?, mota_vitri = ?, ngaycapnhat = now() 
+                    where idnongtrai = ? and idnongsan = ? and loai = ?";
+            $stmt = $pdo->prepare($sql);
+            return $stmt->execute([$SoLuongThem, $mota_vitri, $IDNongtrai, $IDNongsan, $Loai]);
+        } else {
+            // 3. Nếu chưa có -> Tạo mới
+            $sql = "insert into kho_nongsan (idnongtrai, idnongsan, loai, soluongton, mota_vitri, ngaycapnhat) 
+                    values (?, ?, ?, ?, ?, now())";
+            $stmt = $pdo->prepare($sql);
+            return $stmt->execute([$IDNongtrai, $IDNongsan, $Loai, $SoLuongThem, $mota_vitri]);
+        }
+    }
+
     public static function getInStockByNongTraiId($pdo, $nongTraiId) {
         $sql = "select kns.IDNongsan, ns.tennongsan, kns.SoLuongTon, kns.Loai, kns.mota_vitri, ns.donvitinh
                 from kho_nongsan kns
                 join nongsan ns ON kns.IDNongsan = ns.IDNongsan 
                 where kns.IDNongtrai = ? and kns.SoLuongTon > 0
                 order by kns.SoLuongTon desc";
-                
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$nongTraiId]);
         return $stmt->fetchAll();
+    }
+
+    public static function getLichSuNhapHang($pdo, $farmId) {
+        $sql = "SELECT p.*, n.tennongsan, n.donvitinh 
+                FROM phieunhapnongsan p
+                JOIN nongsan n ON p.IDNongsan = n.IDNongsan
+                WHERE p.IDNongtrai = ? 
+                ORDER BY p.ngaynhap DESC";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$farmId]);
+        return $stmt->fetchAll(PDO::FETCH_OBJ);
+    }
+
+    // 2. Tạo phiếu nhập (Lưu log)
+    public static function createPhieuNhap($pdo, $data) {
+        $sql = "INSERT INTO phieunhapnongsan (ngaynhap, idnguoidung, idnongtrai, idnongsan, loai, soluong, ghichu) 
+                VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([
+            $data['ngaynhap'], 
+            $data['idnguoidung'], 
+            $data['idnongtrai'], 
+            $data['idnongsan'], 
+            $data['loai'], 
+            $data['soluong'], 
+            $data['ghichu']
+        ]);
+    }
+
+    // 3. Lấy thông tin 1 phiếu nhập (để xóa)
+    public static function getPhieuNhapById($pdo, $id) {
+        $stmt = $pdo->prepare("SELECT * FROM phieunhapnongsan WHERE IDPhieunhapns = ?");
+        $stmt->execute([$id]);
+        return $stmt->fetch(PDO::FETCH_OBJ);
+    }
+
+    // 4. Xóa phiếu nhập
+    public static function deletePhieuNhap($pdo, $id) {
+        $stmt = $pdo->prepare("DELETE FROM phieunhapnongsan WHERE IDPhieunhapns = ?");
+        return $stmt->execute([$id]);
     }
 }
 

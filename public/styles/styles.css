@@ -67,9 +67,9 @@ small {
 }
 
 a {
-  color: var(--more);
+  color: var(--main);
   text-decoration: none;
-  font-size: calc(var(--font-size-base) - 0, 4rem);
+  font-size: var(--font-size-base);
 }
 
 .link {
@@ -342,6 +342,7 @@ main #sign-up #more a {
   box-shadow: 0 100px 30px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(9.5px);
   -webkit-backdrop-filter: blur(9.5px);
+  overflow: none;
 }
 
 #sidebar #top {
@@ -364,6 +365,10 @@ ul {
   transition: all ease 0.2s;
 }
 
+#manager-page.sidebar-collapsed #sidebar #manager ul li a {
+  justify-content: center;
+}
+
 #sidebar #manager ul li:hover {
   background-color: var(--background);
 }
@@ -379,6 +384,7 @@ ul {
   display: flex;
   align-items: center;
   gap: 10px;
+  justify-content: start;
 }
 
 .fa-solid {
@@ -605,10 +611,13 @@ ul {
 /* =============================== DASHBOARD / GENERIC CARDS ================================= */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  /* Dùng auto-fill và set cứng 200px để không bị giãn */
+  grid-template-columns: repeat(auto-fill, 300px);
   gap: 20px;
   color: var(--main);
   padding: 10px;
+  /* Nếu bạn muốn các thẻ căn giữa màn hình thì thêm dòng dưới, không thì bỏ qua */
+  /* justify-content: center; */
 }
 
 .cards .card a {
@@ -771,6 +780,8 @@ ul {
     align-items: center;
   }
 
+
+
   #manager-page.sidebar-collapsed #sidebar .sidebar-text {
     opacity: 0;
     transition: opacity 0.2s ease-out;
@@ -809,6 +820,11 @@ ul {
   #manager-page.sidebar-collapsed #sidebar .farm-dropdown-content {
     left: -10px;
     top: 0;
+  }
+
+  .table-container {
+    width: 100%;
+    overflow: auto;
   }
 }
 
@@ -933,6 +949,7 @@ ul {
   .btn-save {
     width: 100%;
   }
+
 }
 
 /* =============================== MODAL / FLASH / TOAST MESSAGES ================================= */
@@ -1216,10 +1233,6 @@ ul {
 }
 
 /* =============================== SHARED COMPONENT STYLES ================================= */
-.cards {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-}
-
 .card {
   background-color: #fff;
   border: 1px solid #e0e0e0;
@@ -1229,6 +1242,23 @@ ul {
   flex-direction: column;
   transition: transform 0.2s, box-shadow 0.2s;
   height: 100%;
+}
+
+.farm-list-container .card a {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+  height: 100%;
+  justify-content: start;
+  align-items: start;
+}
+
+.farm-list-container .card a:hover {
+  box-shadow: none;
 }
 
 .card:hover {
@@ -1307,7 +1337,6 @@ ul {
 .farm-desc {
   font-size: var(--font-size-sm);
   color: var(--sub);
-  margin-top: 10px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -1333,21 +1362,12 @@ ul {
   gap: 15px;
 }
 
-.card-actions button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 0.8rem;
-  font-weight: 500;
-  font-family: inherit;
-  padding: 5px;
-}
-
 .status-badge {
   padding: 10px;
   border-radius: 5px;
   font-size: 0.8rem;
   font-weight: bold;
+  align-content: center;
 }
 
 .card-footer .status-badge {
@@ -1380,12 +1400,20 @@ ul {
   border: 1px solid #ffe0b2;
 }
 
+.button {
+  border: 0px;
+  padding: 10px;
+  border-radius: 5px;
+}
+
 .btn-edit {
-  color: var(--more);
+  color: var(--text-light);
+  background-color: var(--more);
 }
 
 .btn-delete {
-  color: var(--error);
+  color: var(--text-light);
+  background-color: var(--error);
 }
 
 .btn-edit:hover,
@@ -1620,7 +1648,7 @@ ul {
 }
 
 .col-type {
-  width: 120px;
+  width: 190px;
 }
 
 .col-desc {
@@ -1637,7 +1665,7 @@ ul {
 }
 
 .col-action {
-  width: 100px;
+  width: 150px;
   text-align: center;
 }
 
@@ -1677,17 +1705,20 @@ ul {
   text-align: center;
 }
 
+.badge,
 .taichinh-badge {
   padding: 5px 10px;
   border-radius: 15px;
   font-size: 0.8rem;
 }
 
+.badge-green,
 .badge-thu {
   background-color: var(--background);
   color: var(--main);
 }
 
+.badge-red,
 .badge-chi {
   background-color: #ffebee;
   color: #c62828;
@@ -1707,3 +1738,100 @@ ul {
 .form-col {
   flex: 1;
 }
+
+@media screen and (max-width: 768px) {
+  #main-content-area {
+    max-width: 100vw;
+    margin: 0;
+  }
+
+  #main-content-area .toolbar h3 {
+    font-size: 1rem;
+  }
+
+  #main-content-area .toolbar .btn-add-new {
+    font-size: .7rem;
+  }
+
+  .manage-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .manage-header h2 {
+    margin-bottom: 5px;
+  }
+
+  .search-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .search-container input,
+  .search-container select,
+  .search-container button,
+  .search-container .btn-reset {
+    width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+  }
+
+  .overview-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .card-overview {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .table-container {
+    overflow-x: auto;
+    display: block;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 700px;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .card-actions {
+    justify-content: space-between;
+  }
+
+  .popup-content {
+    width: 95% !important;
+    margin: 10% auto;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .form-actions-btn {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .form-actions-btn button {
+    width: 100%;
+  }
+}
+
+
+/* ======== */

@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/app/server/database.php'; 
 require_once __DIR__ . '/app/server/GlobalFunction.php';
 
@@ -9,6 +10,7 @@ require_once __DIR__ . '/app/controllers/KhuDatController.php';
 require_once __DIR__ . '/app/controllers/VatTuController.php';
 require_once __DIR__ . '/app/controllers/KhoController.php';
 require_once __DIR__ . '/app/controllers/TaiChinhController.php';
+require_once __DIR__ . '/app/controllers/NhanSuController.php';
 $pdo = getDBConnection();
 $authController = new AuthController($pdo);
 
@@ -52,6 +54,7 @@ switch($action){
     </head>
 
     <body> 
+        <?php display_flash_message(); ?>
 <?php
         switch ($main_route) { 
     case 'login':
@@ -72,7 +75,12 @@ switch($action){
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['farmIDSelect'])) {
             $_SESSION['currentFarmID'] = $_POST['farmIDSelect'];
-            redirect('/manager/' . ($sub_route ?: 'nongtrai'));
+            
+            if (isset($_POST['redirect_overview']) && $_POST['redirect_overview'] == 1) {
+                redirect('/manager/nongtrai?tab=overview');
+            } else {
+                redirect('/manager/' . ($sub_route ?: 'nongtrai'));
+            }
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -81,10 +89,8 @@ switch($action){
             }
             switch ($sub_route) {
                 case 'nongtrai':
-                    if (($parts[3] ?? '') === 'list' || isset($_GET['tab']) && $_GET['tab'] == 'farm-lists') {
-                         $farmController = new FarmController($pdo);
-                         $farmController->handleRequest();
-                    }
+                    $farmController = new FarmController($pdo);
+                    $farmController->handleRequest();
                     break;
                 case 'khudat':
                     $khuDatController = new KhuDatController($pdo);
@@ -105,6 +111,10 @@ switch($action){
                 case 'taichinh':
                     $taiChinhController = new TaiChinhController($pdo);
                     $taiChinhController->handleRequest();
+                    break;
+                case 'nhansu':
+                    $NhanSuController = new NhanSuController($pdo);
+                    $NhanSuController->handleRequest();
                     break;
             }
         }

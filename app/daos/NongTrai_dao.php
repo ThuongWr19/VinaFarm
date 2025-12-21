@@ -20,20 +20,45 @@ class NongTraiDao {
         return $results;
     }
 
-    public static function getAllByOwnerId($pdo, $owner_id)
+    // public static function getAllByOwnerId($pdo, $owner_id)
+    // {
+    //     $sql = "select nt.*
+    //             from nongtrai as nt
+    //             join nguoidung_nongtrai as un
+    //             on nt.IDNongtrai = un.IDNongtrai
+    //             where un.IDNguoidung = ? and un.Vaitro = 'chủ'";
+
+    //     $stmt = $pdo->prepare($sql);
+    //     $stmt->execute([$owner_id]);
+
+    //     $results = [];
+    //     while ($data = $stmt->fetch()) {
+    //         $results[] = new NongTrai(
+    //             $data['IDNongtrai'],
+    //             $data['tennongtrai'],
+    //             $data['diachi'],
+    //             $data['mota'],
+    //             $data['anhdaidien_url'],
+    //             $data['trangthai']
+    //         );
+    //     }
+    //     return $results;
+    // }
+    public static function getAllByUserId($pdo, $user_id)
     {
-        $sql = "select nt.*
+        // Lấy thêm cột un.Vaitro as UserRole để biết vai trò của user trong farm đó
+        $sql = "select nt.*, un.Vaitro as UserRole
                 from nongtrai as nt
                 join nguoidung_nongtrai as un
                 on nt.IDNongtrai = un.IDNongtrai
-                where un.IDNguoidung = ? and un.Vaitro = 'chủ'";
+                where un.IDNguoidung = ?";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$owner_id]);
+        $stmt->execute([$user_id]);
 
         $results = [];
         while ($data = $stmt->fetch()) {
-            $results[] = new NongTrai(
+            $farm = new NongTrai(
                 $data['IDNongtrai'],
                 $data['tennongtrai'],
                 $data['diachi'],
@@ -41,6 +66,9 @@ class NongTraiDao {
                 $data['anhdaidien_url'],
                 $data['trangthai']
             );
+            // Gán thêm thuộc tính động UserRole để dùng bên View
+            $farm->UserRole = $data['UserRole'];
+            $results[] = $farm;
         }
         return $results;
     }
@@ -98,58 +126,61 @@ class NongTraiDao {
     }
 
     public static function hoatDongGanDay($pdo, $nongTraiId, $limit = 5) {
-        $sql = "(select 
-                    pxn.ngayxuat as Ngay, 
-                    concat(nd.hoten, ' đã xuất bán ', ctp.soluong, ' ', ns.donvitinh, ' ', ns.tennongsan) as MoTa,
-                    'ban' as Loai
-                from phieuxuatnongsan as pxn
-                join chitietxuatnongsan as ctp on pxn.IDPhieuxuatns = ctp.IDPhieuxuatns
-                join nongsan as ns on ctp.IDNongsan = ns.IDNongsan
-                join nguoidung as nd on pxn.IDNguoidung = nd.IDNguoidung
-                where pxn.IDNongtrai = ?
-                )
-                union
-                (select 
-                    pth.ngaythuhoach as Ngay,
-                    concat(nd.hoten, ' đã thu hoạch ', cth.soluong, ' ', ns.donvitinh, ' ', ns.tennongsan) as MoTa,
-                    'thuhoach' as Loai
-                from phieuthuhoach as pth
-                join chitietphieuthuhoach as cth on pth.IDPhieuthuhoach = cth.IDPhieuthuhoach
-                join nongsan as ns on cth.IDNongsan = ns.IDNongsan
-                join nguoidung as nd on pth.IDnguoidung = nd.IDNguoidung
-                join muavu as mv on pth.IDMuavu = mv.IDMuavu
-                join khudat as kd on mv.IDKhudat = kd.IDKhudat
-                where kd.IDNongtrai = ?
-                )
-                union
-                (select 
-                    pxv.ngayxuat as Ngay,
-                    concat(nd.hoten, ' đã xuất ', ctx.soluong, ' ', vt.donvi_tinh, ' ', vt.ten_vattu) as MoTa,
-                    'xuat_vattu' as Loai
-                from phieuxuatvattu as pxv
-                join chitietxuatvattu as ctx on pxv.IDPhieuxuatvt = ctx.IDPhieuxuatvt
-                join vattu as vt on ctx.IDVattu = vt.IDVattu
-                join nguoidung as nd on pxv.IDNguoidung = nd.IDNguoidung
-                join muavu as mv on pxv.IDMuavu = mv.IDMuavu
-                join khudat as kd on mv.IDKhudat = kd.IDKhudat
-                where kd.IDNongtrai = ?
-                )
-                union
-                (select 
-                    pnv.ngaynhap as Ngay,
-                    concat(nd.hoten, ' đã nhập ', ctn.soluong, ' ', vt.donvi_tinh, ' ', vt.ten_vattu) as MoTa,
-                    'nhap_vattu' as Loai
-                from phieunhapvattu as pnv
-                join chitietnhapvattu as ctn on pnv.IDPhieunhapvt = ctn.IDPhieunhapvt
-                join vattu as vt on ctn.IDVattu = vt.IDVattu
-                join nguoidung as nd on pnv.IDNguoidung = nd.IDNguoidung
-                where pnv.IDNongtrai = ?
-                )
-                order by Ngay desc
-                limit ?"; 
+        $limit = (int)$limit;
+
+        $sql = "
+            (SELECT 
+                pxn.ngayxuat as Ngay, 
+                CONCAT(nd.hoten, ' đã xuất bán ', pxn.soluong, ' ', ns.donvitinh, ' ', ns.tennongsan) as MoTa,
+                'ban' as Loai
+            FROM phieuxuatnongsan as pxn
+            JOIN nongsan as ns ON pxn.IDNongsan = ns.IDNongsan
+            JOIN nguoidung as nd ON pxn.IDNguoidung = nd.IDNguoidung
+            WHERE pxn.IDNongtrai = ?)
+            
+            UNION
+            
+            (SELECT 
+                pth.ngaythuhoach as Ngay,
+                CONCAT(nd.hoten, ' đã thu hoạch ', pth.soluong, ' ', ns.donvitinh, ' ', ns.tennongsan) as MoTa,
+                'thuhoach' as Loai
+            FROM phieuthuhoach as pth
+            JOIN nongsan as ns ON pth.IDNongsan = ns.IDNongsan
+            JOIN nguoidung as nd ON pth.IDnguoidung = nd.IDNguoidung
+            JOIN muavu as mv ON pth.IDMuavu = mv.IDMuavu
+            JOIN khudat as kd ON mv.IDKhudat = kd.IDKhudat
+            WHERE kd.IDNongtrai = ?)
+            
+            UNION
+            
+            (SELECT 
+                pxv.ngayxuat as Ngay,
+                CONCAT(nd.hoten, ' đã xuất ', pxv.soluong, ' ', vt.donvi_tinh, ' ', vt.ten_vattu) as MoTa,
+                'xuat_vattu' as Loai
+            FROM phieuxuatvattu as pxv
+            JOIN vattu as vt ON pxv.IDVattu = vt.IDVattu
+            JOIN nguoidung as nd ON pxv.IDNguoidung = nd.IDNguoidung
+            JOIN muavu as mv ON pxv.IDMuavu = mv.IDMuavu
+            JOIN khudat as kd ON mv.IDKhudat = kd.IDKhudat
+            WHERE kd.IDNongtrai = ?)
+            
+            UNION
+            
+            (SELECT 
+                pnv.ngaynhap as Ngay,
+                CONCAT(nd.hoten, ' đã nhập ', pnv.soluong, ' ', vt.donvi_tinh, ' ', vt.ten_vattu) as MoTa,
+                'nhap_vattu' as Loai
+            FROM phieunhapvattu as pnv
+            JOIN vattu as vt ON pnv.IDVattu = vt.IDVattu
+            JOIN nguoidung as nd ON pnv.IDNguoidung = nd.IDNguoidung
+            WHERE pnv.IDNongtrai = ?)
+            
+            ORDER BY Ngay DESC
+            LIMIT $limit"; 
         
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$nongTraiId, $nongTraiId, $nongTraiId, $nongTraiId, $limit]);
+        $stmt->execute([$nongTraiId, $nongTraiId, $nongTraiId, $nongTraiId]);
+        
         return $stmt->fetchAll();
     }
 

@@ -17,6 +17,19 @@ class TaiChinhDao {
     return $stmt->execute([$id, $nongtraiid]);
   }
 
+  // --- HÀM MỚI: Xóa dòng tài chính dựa trên thuộc tính (Dùng khi xóa phiếu xuất kho) ---
+  public static function deleteByAttributes($pdo, $idnongtrai, $sotien, $ngaylap, $lydoLike) {
+    $sql = "DELETE FROM taichinh 
+            WHERE idnongtrai = ? 
+            AND sotien = ? 
+            AND ngaylap = ? 
+            AND lydo LIKE ? 
+            LIMIT 1";
+    $stmt = $pdo->prepare($sql);
+    return $stmt->execute([$idnongtrai, $sotien, $ngaylap, "%$lydoLike%"]);
+  }
+  // -----------------------------------------------------------------------------------
+
   public static function update($pdo, $id, $ngaylap, $loaiphieu, $phanloai, $sotien, $lydo, $nguoi_lien_quan, $idnongtrai) {
     $sql = "update taichinh set ngaylap=?, loaiphieu=?, phanloai=?, sotien=?, lydo=?, nguoi_lien_quan=? 
                 where idphieu=? and idnongtrai=?";

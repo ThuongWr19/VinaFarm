@@ -2,7 +2,7 @@
 $user_id = get_current_user_id();
 require_once __DIR__ . '/../../../app/models/NguoiDung.php';
 
-$user = NguoiDungDao::getByUserID($pdo, $user_id);
+$user = NguoiDungDao::getById($pdo, $user_id);
 
 if (!$user) {
     echo "<div class='error-message'>Lỗi: Không tìm thấy thông tin người dùng.</div>";
@@ -36,17 +36,17 @@ $statusClass = ($user->trangThai == 'Hoạt động') ? 'status-active' : 'statu
 
         <div class="form-group">
             <label for="hoten">Họ và tên:</label>
-            <input type="text" name="hoten" id="hoten" value="<?php echo e($user->hoTen); ?>" required class="form-control">
+            <input type="text" name="hoten" id="hoten" value="<?php echo $user->hoTen; ?>" required class="form-control">
         </div>
 
         <div class="form-group">
             <label for="email">Email:</label>
-            <input type="email" name="email" id="email" value="<?php echo e($user->email); ?>" class="form-control">
+            <input type="email" name="email" id="email" value="<?php echo $user->email; ?>" class="form-control">
         </div>
 
         <div class="form-group">
             <label for="sodienthoai">Số điện thoại:</label>
-            <input type="text" name="sodienthoai" id="sodienthoai" value="<?php echo e($user->SDT); ?>" class="form-control">
+            <input type="text" name="sodienthoai" id="sodienthoai" value="<?php echo $user->SDT; ?>" class="form-control">
         </div>
 
         <h3 class="section-title mt-40">Đổi mật khẩu</h3>

@@ -37,13 +37,14 @@ class PhieuThuHoach_dao{
         return false;
     }
 
-    public static function create($pdo, $ngaythuhoach, $nguoiDungId, $muaVuId, $ghichu)
+    public static function create($pdo, $ngaythuhoach, $nguoiDungId, $muaVuId, $idNongSan, $soLuong, $loai, $ghichu)
     {
-        $sql = "insert into phieuthuhoach (ngaythuhoach, IDnguoidung, IDMuavu, ghichu) 
-                values (?, ?, ?, ?)";
+        $sql = "INSERT INTO phieuthuhoach (ngaythuhoach, IDnguoidung, IDMuavu, IDNongsan, soluong, loai, ghichu) 
+                VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $pdo->prepare($sql);
-        $success = $stmt->execute([$ngaythuhoach, $nguoiDungId, $muaVuId, $ghichu]);
+        // Execute với đầy đủ tham số
+        $success = $stmt->execute([$ngaythuhoach, $nguoiDungId, $muaVuId, $idNongSan, $soLuong, $loai, $ghichu]);
 
         if ($success) {
             return $pdo->lastInsertId();

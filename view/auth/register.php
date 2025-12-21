@@ -11,6 +11,8 @@ if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST)){
             <h1>Đăng ký</h1> 
             <?php display_flash_message(); ?> 
             <form action="" method="POST">
+                <label for="username">Họ và Tên:</label>
+                <input type="text" name="fullname" id="fullname" required>
                 <label for="username">Tên đăng nhập:</label>
                 <input type="text" name="username" id="username" required>
                 <label for="password">Mật khẩu:</label>

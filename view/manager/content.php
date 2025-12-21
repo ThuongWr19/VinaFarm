@@ -1,5 +1,10 @@
 <div id="manager-page"> <?php
     require_once __DIR__ . '/../components/sidebar.php';
+    require_once __DIR__ . '/../../app/daos/NongTrai_dao.php';
+    require_once __DIR__ . '/../../app/daos/Kho_VatTu_dao.php';
+    require_once __DIR__ . '/../../app/daos/Kho_NongSan_dao.php';
+    require_once __DIR__ . '/../../app/daos/MuaVu_dao.php';
+    require_once __DIR__ . '/../../app/daos/TaiChinh_dao.php';
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['farmIDSelect'])) {
 
         $_SESSION['currentFarmID'] = $_POST['farmIDSelect'];
@@ -9,36 +14,40 @@
         redirect('/manager/' . $sub_route);
     }
     $currentFarmID = $_SESSION['currentFarmID'] ?? null;
-    require_once __DIR__ . '/../../app/daos/NongTrai_dao.php';
-    require_once __DIR__ . '/../../app/daos/Kho_VatTu_dao.php';
-    require_once __DIR__ . '/../../app/daos/Kho_NongSan_dao.php';
-    require_once __DIR__ . '/../../app/daos/MuaVu_dao.php';
-    require_once __DIR__ . '/../../app/daos/TaiChinh_dao.php';
+    
     $user_id = get_current_user_id();
-    $farmList = NongTraiDao::getAllByOwnerId($pdo, $user_id);
+    $farmList = NongTraiDao::getAllByUserId($pdo, $user_id);
     ?> <div id="content">
         <div id="top-bar">
             <button id="menu-toggle" class="sidebar-toggle-btn">
                 <i class="fa fa-bars"></i>
             </button>
-            <form class="farm-dropdown" method="POST" action="">
-                <button type="button" class="farm-dropdown-button"> <?php
-                $selectedFarmName = "Chọn Nông Trại";
-                if ($currentFarmID && !empty($farmList)) {
-                    foreach ($farmList as $farm) {
-                        if ($farm->IDNongTrai == $currentFarmID) {
-                            $selectedFarmName = e($farm->TenNongTrai);
-                            break;
+            <?php if(empty($farmList)): ?>
+                <div>
+                    <a href="<?php echo BASE_PATH; ?>/manager/nongtrai?tab=farm-lists">Xem danh sách nông trại</a>
+                </div>
+            <?php else:?>
+                <form class="farm-dropdown" method="POST" action="">
+                    <button type="button" class="farm-dropdown-button"> <?php
+                    $selectedFarmName = "Chọn Nông Trại";
+                    if ($currentFarmID && !empty($farmList)) {
+                        foreach ($farmList as $farm) {
+                            if ($farm->IDNongTrai == $currentFarmID) {
+                                $selectedFarmName = e($farm->TenNongTrai);
+                                break;
+                            }
                         }
                     }
-                }
-                echo $selectedFarmName;
-                ?> <i class="fa fa-caret-down"></i>
-                </button>
-                <div class="farm-dropdown-content"> <?php
-                foreach ($farmList as $farm):
-                    ?> <button type="submit" name="farmIDSelect" value="<?php echo e($farm->IDNongTrai); ?>"> <?php echo e($farm->TenNongTrai); ?> </button> <?php endforeach; ?> </div>
-            </form>
+                    echo $selectedFarmName;
+                    ?> <i class="fa fa-caret-down"></i>
+                    </button>
+                    <div class="farm-dropdown-content"> <?php
+                        foreach ($farmList as $farm):?> 
+                            <button type="submit" name="farmIDSelect" value="<?php echo e($farm->IDNongTrai); ?>"> <?php echo e($farm->TenNongTrai); ?> </button> 
+                        <?php endforeach; ?> 
+                    </div>
+                </form>
+            <?php endif; ?>
             <div id="top-bar-account">
                 <ul>
                     <li><a href="<?php echo BASE_PATH; ?>/manager/profile"><i class="fa-solid fa-user"></i> <span class="hide-on-mobile">Tài khoản</span></a></li>
@@ -65,6 +74,9 @@
                 break;
             case 'taichinh':
                 require_once __DIR__ . '/manage/taichinh/taichinh.php';
+                break;
+            case 'nhansu':
+                require_once __DIR__ . '/manage/nhansu/nhansu.php';
                 break;
             case '':
             case 'nongtrai':

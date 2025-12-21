@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . "/../../../../app/daos/MuaVu_dao.php";
 require_once __DIR__ . "/../../../../app/daos/NongTrai_dao.php";
@@ -7,6 +6,7 @@ require_once __DIR__ . "/../../../../app/daos/NongSan_dao.php";
 require_once __DIR__ . "/../../../../app/models/NongSan.php";
 require_once __DIR__ . "/../../../../app/models/MuaVu.php";
 require_once __DIR__ . "/../../../../app/models/KhuDat.php";
+
 $currentFarmID = $_SESSION["currentFarmID"] ?? null;
 $listKhuDat = [];
 if ($currentFarmID) {
@@ -15,8 +15,6 @@ if ($currentFarmID) {
 $listNongSan = NongSanDao::getAll($pdo);
 
 $user_id = get_current_user_id();
-$myFarms = NongTraiDao::getAllByOwnerId($pdo, $user_id);
-$allseasons = [];
 $currentFarmName = "Nông trại";
 
 if ($currentFarmID) {
@@ -24,12 +22,77 @@ if ($currentFarmID) {
     if ($farm) {
         $currentFarmName = $farm->TenNongTrai;
     }
-    
     $allSeasons = MuaVuDao::getAllByNongTraiId($pdo, $currentFarmID);
 } else {
     $allSeasons = [];
 }
 ?> 
+
+<style>
+    /* CSS cho nút chuyển đổi chế độ xem */
+    .view-mode-group {
+        display: inline-flex;
+        gap: 5px;
+        background: #fff;
+        padding: 4px;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        margin-right: 15px;
+        vertical-align: middle;
+    }
+    .btn-mode {
+        background: transparent;
+        border: none;
+        padding: 6px 12px;
+        cursor: pointer;
+        border-radius: 4px;
+        color: #666;
+        font-size: 1rem;
+        transition: all 0.2s;
+    }
+    .btn-mode:hover {
+        background: #f0f0f0;
+        color: var(--main);
+    }
+    .btn-mode.active {
+        background: var(--main);
+        color: #fff;
+    }
+
+    /* CSS cho Table View */
+    .farm-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        border: 1px solid #eee;
+        margin-top: 10px;
+    }
+    .farm-table thead th {
+        background: #f8f9fa;
+        color: var(--main);
+        padding: 12px 15px;
+        text-align: left;
+        font-weight: 700;
+        border-bottom: 2px solid #eee;
+        white-space: nowrap;
+    }
+    .farm-table tbody td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+        color: var(--sub);
+    }
+    .farm-table tbody tr:hover {
+        background-color: #fafafa;
+    }
+    .small-text {
+        font-size: 0.85rem;
+        color: #666;
+    }
+</style>
 
 <div id="manage-area-page">
     <div class="season-list-container"> 
@@ -42,20 +105,30 @@ if ($currentFarmID) {
         </div> 
         <?php else: ?> 
             <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center;">
-                <h3 style="margin: 0; color: var(--main);">
-                    <i class="fa-solid fa-wheat-awn"></i> 
-                    <?php echo e($currentFarmName); ?>
-                </h3>
+                <div style="display: flex; align-items: center;">
+                    <h3 style="margin: 0; color: var(--main); margin-right: 20px;">
+                        <i class="fa-solid fa-wheat-awn"></i> 
+                        <?php echo e($currentFarmName); ?>
+                    </h3>
+                    
+                    <div class="view-mode-group">
+                        <button type="button" class="btn-mode" id="btn-card" onclick="switchView('card')" title="Xem lưới"><i class="fa-solid fa-border-all"></i></button>
+                        <button type="button" class="btn-mode active" id="btn-table" onclick="switchView('table')" title="Xem danh sách"><i class="fa-solid fa-list"></i></button>
+                    </div>
+                </div>
+
                 <button class="btn-add-new" onclick="openModal('modal-add')">
                     <i class="fa-solid fa-plus"></i> Thêm mùa vụ mới 
                 </button>
             </div> 
+
             <?php if (empty($allSeasons)): ?> 
                 <div style="text-align: center; width: 100%; padding: 20px;">
                     <p>Nông trại này chưa có mùa vụ nào.</p>
                 </div> 
             <?php else: ?> 
-                <div class="cards"> 
+                
+                <div class="cards" id="view-card" style="display: none;"> 
                     <?php foreach ($allSeasons as $season): ?> 
                         <div class="card" style="padding: 0 5px;">
                             <div class="card-icon-wrapper">
@@ -92,7 +165,16 @@ if ($currentFarmID) {
                                     <span class="status-badge <?php echo $season->trangthai == "Đang trồng" ? "inactive" : ($season->trangthai == "Đã thu hoạch" ? "active" : "decline"); ?>"> 
                                         <?php echo e($season->trangthai); ?> 
                                     </span>
-                                    <button type="button" class="btn-edit" onclick="openEditModal(this)" 
+                                    <?php if ($season->trangthai == "Đang trồng"): ?>
+                                        <button type="button" class="button btn-edit" style="background-color: #4CAF50; border-color: #4CAF50;"
+                                                onclick="openHarvestModal(
+                                                    '<?= $season->IDMuavu ?>', 
+                                                    '<?= e($season->tenmuavu) ?>', 
+                                                    '<?= $season->IDNongsan ?>'
+                                                )">
+                                            <i class="fa-solid fa-basket-shopping"></i> Thu hoạch
+                                        </button>
+                                        <button type="button" class="button btn-edit" onclick="openEditModal(this)" 
                                             data-id="<?php echo $season->IDMuavu; ?>" 
                                             data-name="<?php echo e($season->tenmuavu); ?>" 
                                             data-ngaybatdau="<?php echo e($season->ngaybatdau); ?>" 
@@ -103,7 +185,9 @@ if ($currentFarmID) {
                                             data-idkhudat="<?php echo $season->IDKhudat; ?>">
                                         <i class="fa-solid fa-pen-to-square"></i> Sửa 
                                     </button>
-                                    <button type="button" class="btn-delete" 
+                                    <?php endif; ?>
+                                    
+                                    <button type="button" class="button btn-delete" 
                                             onclick="openDeleteModal(this)" 
                                             data-id="<?php echo $season->IDMuavu; ?>" 
                                             data-name="<?php echo e($season->tenmuavu); ?>"
@@ -114,8 +198,82 @@ if ($currentFarmID) {
                         </div> 
                     <?php endforeach; ?> 
                 </div> 
+
+                <div id="view-table" style="overflow-x: auto;">
+                    <table class="farm-table">
+                        <thead>
+                            <tr>
+                                <th>Tên mùa vụ</th>
+                                <th>Khu đất</th>
+                                <th>Thời gian</th>
+                                <th>Sản lượng (Kg)</th>
+                                <th>Trạng thái</th>
+                                <th style="text-align: center;">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($allSeasons as $season): ?>
+                            <tr>
+                                <td>
+                                    <b><?php echo e($season->tenmuavu); ?></b>
+                                </td>
+                                <td>
+                                    <?php echo e($season->TenKhuDatParent); ?>
+                                </td>
+                                <td>
+                                    <div class="small-text">Bắt đầu: <?php echo date('d/m/Y', strtotime($season->ngaybatdau)); ?></div>
+                                    <div class="small-text">Dự kiến: <?php echo date('d/m/Y', strtotime($season->ngaydukien_thuhoach)); ?></div>
+                                </td>
+                                <td>
+                                    <div>Dự kiến: <b><?php echo number_format($season->sanluong_dukien); ?></b></div>
+                                    <?php if($season->sanluong_thucte > 0): ?>
+                                        <div style="color:var(--main);">Thực tế: <b><?php echo number_format($season->sanluong_thucte); ?></b></div>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <span class="status-badge <?php echo $season->trangthai == "Đang trồng" ? "inactive" : ($season->trangthai == "Đã thu hoạch" ? "active" : "decline"); ?>" style="font-size: 0.75rem; padding: 4px 8px;"> 
+                                        <?php echo e($season->trangthai); ?> 
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <?php if ($season->trangthai == "Đang trồng"): ?>
+                                        <button type="button" class="button btn-edit" title="Thu hoạch" style="background-color: #4CAF50; border-color: #4CAF50; padding: 6px 10px;"
+                                                onclick="openHarvestModal(
+                                                    '<?= $season->IDMuavu ?>', 
+                                                    '<?= e($season->tenmuavu) ?>', 
+                                                    '<?= $season->IDNongsan ?>'
+                                                )">
+                                            <i class="fa-solid fa-basket-shopping"></i>
+                                        </button>
+                                        <button type="button" class="button btn-edit" title="Sửa" style="padding: 6px 10px;" onclick="openEditModal(this)" 
+                                            data-id="<?php echo $season->IDMuavu; ?>" 
+                                            data-name="<?php echo e($season->tenmuavu); ?>" 
+                                            data-ngaybatdau="<?php echo e($season->ngaybatdau); ?>" 
+                                            data-ngaydukien="<?php echo $season->ngaydukien_thuhoach; ?>" 
+                                            data-trangthai="<?php echo $season->trangthai; ?>" 
+                                            data-sanluong-dk="<?php echo $season->sanluong_dukien; ?>" 
+                                            data-sanluong-tt="<?php echo $season->sanluong_thucte; ?>" 
+                                            data-idkhudat="<?php echo $season->IDKhudat; ?>">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                    <?php endif; ?>
+                                    
+                                    <button type="button" class="button btn-delete" title="Xóa" style="padding: 6px 10px;"
+                                            onclick="openDeleteModal(this)" 
+                                            data-id="<?php echo $season->IDMuavu; ?>" 
+                                            data-name="<?php echo e($season->tenmuavu); ?>">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+
             <?php endif; ?> 
         <?php endif; ?> 
+
         <div id="modal-add" class="overlay-css">
             <div class="popup">
                 <div class="popup-header">
@@ -246,9 +404,69 @@ if ($currentFarmID) {
                 </div>
             </div>
         </div>
+        <div id="modal-harvest" class="overlay-css">
+            <div class="popup">
+                <div class="popup-header">
+                    <h3 style="color: #4CAF50;">Thu Hoạch Nông Sản</h3>
+                    <span class="close" onclick="closeModal('modal-harvest')">&times;</span>
+                </div>
+                <div class="popup-content">
+                    <p>Đang thu hoạch cho vụ: <b id="harvest-name" style="color:var(--main);"></b></p>
+                    <form action="" method="POST">
+                        <input type="hidden" name="action" value="thu_hoach">
+                        <input type="hidden" name="id_mua_vu" id="harvest-id">
+                        <input type="hidden" name="id_nong_san" id="harvest-ns-id">
+
+                        <label>Sản lượng thu hoạch thực tế (kg) <span style="color:red">*</span></label>
+                        <input type="number" name="so_luong_thu_hoach" min="0.1" step="0.01" required placeholder="Nhập số lượng...">
+
+                        <label>Phân loại sản phẩm (để nhập kho)</label>
+                        <input type="text" name="loai" required placeholder="VD: Loại 1, Loại 2, Hàng xô..." list="loai_list">
+                        <datalist id="loai_list">
+                            <option value="Loại 1"></option>
+                            <option value="Loại 2"></option>
+                        </datalist>
+
+                        <label>Ghi chú</label>
+                        <textarea name="ghi_chu" rows="2" placeholder="Ghi chú về chất lượng..."></textarea>
+
+                        <div style="margin-top: 10px; display: inline-flex; gap:0;">
+                            <input type="checkbox" id="finish_season" name="hoan_tat_vu" value="1" checked>
+                            <label for="finish_season" style="display:inline; cursor:pointer;">Đánh dấu mùa vụ này là "Đã thu hoạch" (Kết thúc vụ)</label>
+                        </div>
+
+                        <div class="form-actions-btn">
+                            <button type="button" class="btn-cancel" onclick="closeModal('modal-harvest')">Hủy</button>
+                            <button type="submit" class="btn-submit" style="background-color: #4CAF50;">Xác nhận thu hoạch</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+
 <script>
+// Switch View Function
+function switchView(mode) {
+    const cardView = document.getElementById('view-card');
+    const tableView = document.getElementById('view-table');
+    const btnCard = document.getElementById('btn-card');
+    const btnTable = document.getElementById('btn-table');
+
+    if (mode === 'card') {
+        if(cardView) cardView.style.display = '';
+        if(tableView) tableView.style.display = 'none';
+        if(btnCard) btnCard.classList.add('active');
+        if(btnTable) btnTable.classList.remove('active');
+    } else {
+        if(cardView) cardView.style.display = 'none';
+        if(tableView) tableView.style.display = 'block';
+        if(btnCard) btnCard.classList.remove('active');
+        if(btnTable) btnTable.classList.add('active');
+    }
+}
+
 function openModal(id) {
     document.getElementById(id).classList.add('show');
 }
@@ -278,5 +496,12 @@ function openDeleteModal(btn) {
     document.getElementById('delete-id').value = btn.getAttribute('data-id');
     document.getElementById('delete-name').innerText = btn.getAttribute('data-name');
     openModal('modal-delete');
+}
+
+function openHarvestModal(id, name, nsId) {
+    document.getElementById('harvest-id').value = id;
+    document.getElementById('harvest-name').innerText = name;
+    document.getElementById('harvest-ns-id').value = nsId;
+    openModal('modal-harvest');
 }
 </script>

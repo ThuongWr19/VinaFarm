@@ -7,7 +7,7 @@ class NongTrai
     public $moTa;
     public $anhDaiDien_URL;
     public $trangThai;
-
+    public $UserRole;
     public function __construct($IDNongTrai, $TenNongTrai, $DiaChi, $moTa, $anhDaiDien_URL, $trangThai)
     {
         $this->IDNongTrai = $IDNongTrai;

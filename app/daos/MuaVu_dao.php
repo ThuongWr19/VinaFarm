@@ -1,5 +1,8 @@
 <?php
-class MuaVuDao{
+
+require_once __DIR__ . '/../../app/models/MuaVu.php';
+
+class MuaVuDao {
     
     public static function getAll($pdo)
     {
@@ -44,6 +47,7 @@ class MuaVuDao{
         }
         return $results;
     }
+
     public static function getById($pdo, $idMuaVu)
     {
         $stmt = $pdo->prepare('select * from muavu where IDMuavu = ?');
@@ -99,12 +103,29 @@ class MuaVuDao{
         $stmt = $pdo->prepare('insert into muavu (tenmuavu, ngaybatdau, ngaydukien_thuhoach, trangthai, sanluong_dukien, sanluong_thucte, IDKhudat, IDNongsan) values (?, ?, ?, ?, ?, ?, ?, ?)');
         return $stmt->execute([$tenmuavu, $ngaybatdau, $ngaydukien_thuhoach, $trangthai, $sanluong_dukien, $sanluong_thucte, $IDKhudat, $IDNongsan]);
     }
+
     public static function update($pdo, $id, $tenmuavu, $ngaybatdau, $ngaydukien_thuhoach, $trangthai, $sanluong_dukien, $sanluong_thucte){
         $stmt = $pdo->prepare('update muavu set tenmuavu = ?, ngaybatdau = ?, ngaydukien_thuhoach = ?, trangthai = ?, sanluong_dukien = ?, sanluong_thucte = ? where IDMuavu = ?');
         return $stmt->execute([$tenmuavu, $ngaybatdau, $ngaydukien_thuhoach, $trangthai, $sanluong_dukien, $sanluong_thucte, $id]);
     }
+    
+    // Đã sửa để fix lỗi Foreign Key (1451)
     public static function delete($pdo, $id)
     {
+        // 1. Xóa các Phiếu thu hoạch liên quan
+        $stmtPTH = $pdo->prepare('delete from phieuthuhoach where IDMuavu = ?');
+        $stmtPTH->execute([$id]);
+
+        // 2. Xóa các Phân công công việc liên quan
+        $stmtPC = $pdo->prepare('delete from phancong where IDMuavu = ?');
+        $stmtPC->execute([$id]);
+
+        // 3. [MỚI] Xóa các Phiếu xuất vật tư liên quan (Nguyên nhân gây lỗi 1451)
+        // Lưu ý: Việc xóa này sẽ làm mất lịch sử sử dụng vật tư của mùa vụ này.
+        $stmtPXV = $pdo->prepare('delete from phieuxuatvattu where IDMuavu = ?');
+        $stmtPXV->execute([$id]);
+
+        // 4. Sau khi sạch dữ liệu liên quan, mới xóa Mùa vụ
         $stmt = $pdo->prepare('delete from muavu where IDMuavu = ?');
         return $stmt->execute([$id]);
     }

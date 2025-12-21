@@ -16,10 +16,10 @@ if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST)){
 
                 <form action="" method="POST">
                     <label for="username">Tên đăng nhập:</label>
-                    <input type="text" name="username" id="username" value="test" required>
+                    <input type="text" name="username" id="username" value="chu" required>
                     
                     <label for="password">Mật khẩu:</label>
-                    <input type="password" name="password" id="password" value="1" required>
+                    <input type="password" name="password" id="password" value="123" required>
                     
                     <input type="submit" value="Đăng nhập">
                 </form>  

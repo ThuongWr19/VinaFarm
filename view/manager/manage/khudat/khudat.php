@@ -1,10 +1,19 @@
-
 <?php
-
 $user_id = get_current_user_id();
 $currentFarmName = $currentFarmID != null ? NongTraiDao::getById($pdo, $currentFarmID)->TenNongTrai : '';
 $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
 ?> 
+
+<style>
+    .view-mode-group { display: flex; gap: 5px; background: #fff; padding: 4px; border-radius: 6px; border: 1px solid #ddd; margin-right: 10px; }
+    .btn-mode { background: transparent; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; color: #666; font-size: 1rem; transition: all 0.2s; }
+    .btn-mode:hover { background: #f0f0f0; color: var(--main); }
+    .btn-mode.active { background: var(--main); color: #fff; }
+    .farm-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #eee; }
+    .farm-table thead th { background: #f8f9fa; color: var(--main); padding: 12px 15px; text-align: left; font-weight: 700; border-bottom: 2px solid #eee; white-space: nowrap; }
+    .farm-table tbody td { padding: 12px 15px; border-bottom: 1px solid #eee; vertical-align: middle; color: var(--sub); }
+    .farm-table tbody tr:hover { background-color: #fafafa; }
+</style>
 
 <div id="manage-area-page">
     <div class="area-list-container"> 
@@ -16,11 +25,18 @@ $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
             <p>Bạn có thể chọn nông trại ở thanh menu hoặc trang danh sách nông trại.</p>
         </div> 
         <?php else: ?> 
-            <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center;">
-            <h3 style="margin: 0; color: var(--main);">
-                <i class="fa-solid fa-wheat-awn"></i>    
-                <?php echo e($currentFarmName); ?>
-            </h3>
+        
+        <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center;">
+                <h3 style="margin: 0; color: var(--main); margin-right: 20px;">
+                    <i class="fa-solid fa-wheat-awn"></i> <?php echo e($currentFarmName); ?>
+                </h3>
+                <div class="view-mode-group">
+                    <button type="button" class="btn-mode" id="btn-card" onclick="switchView('card')" title="Xem lưới"><i class="fa-solid fa-border-all"></i></button>
+                    <button type="button" class="btn-mode active" id="btn-table" onclick="switchView('table')" title="Xem danh sách"><i class="fa-solid fa-list"></i></button>
+                </div>
+            </div>
+
             <button class="btn-add-new" onclick="openModal('modal-add')">
                 <i class="fa-solid fa-plus"></i> Thêm khu đất mới 
             </button>
@@ -32,7 +48,7 @@ $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
             </div> 
         
         <?php else: ?> 
-            <div class="cards"> 
+            <div class="cards" id="view-card" style="display: none;"> 
                 <?php foreach ( $dsKhuDat as $khuDat ): ?> 
                 <div class="card">
                     <div class="card-icon-wrapper">
@@ -41,64 +57,80 @@ $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
                     <div class="card-info">
                         <h4 class="card-name"><?php echo e($khuDat->tenkhudat); ?></h4>
                         <p class="card-detail">
-                            <span>
-                                <i class="fa-solid fa-ruler-combined"></i> Diện tích: 
-                                <b>
-                                    <?php echo e($khuDat->dientich); ?>
-                                </b>
-                            </span>
-                            <span>
-                                <i class="fa-solid fa-ruler-combined"></i> Loại khu đất: 
-                                <b>
-                                    <?php echo e($khuDat->loaiKhuDat); ?>
-                                </b>
-                            </span>
-                            <span>
-                                <i class="fa-solid fa-ruler-combined"></i> Vị trí:
-                                <b>
-                                    <?php echo e($khuDat->viTri); ?>
-                                </b>
-                            </span>
-                            <span>
-                                <i class="fa-solid fa-ruler-combined"></i> Đặc điểm đất:
-                                <b>
-                                    <?php echo e($khuDat->dacDiemDat); ?>
-                                </b>
-                            </span>
+                            <span><i class="fa-solid fa-ruler-combined"></i> Diện tích: <b><?php echo e($khuDat->dientich); ?></b></span>
+                            <span><i class="fa-solid fa-warehouse"></i> Loại: <b><?php echo e($khuDat->loaiKhuDat); ?></b></span>
+                            <span><i class="fa-solid fa-location-dot"></i> Vị trí: <b><?php echo e($khuDat->viTri); ?></b></span>
                         </p>
                     </div>
                     <div class="card-footer">
                         <div class="card-actions" style="width: 100%; justify-content: space-between;">
                             <span class="status-badge <?php echo $khuDat->trangThai == "Đang xử lý đất" || $khuDat->trangThai == "Đang canh tác"  ? "inactive" : ($khuDat->trangThai == "Sẵn sàng" ? "active" : "decline"); ?>"> 
-                                        <?php echo e($khuDat->trangThai); ?> 
+                                <?php echo e($khuDat->trangThai); ?> 
                             </span>
                             <div style="align-content: center;">
-                                <button type="button" class="btn-edit" 
-                                    onclick="openEditModal(this)" 
-                                    data-id="<?php echo $khuDat->IDKhudat; ?>" 
-                                    data-name="<?php echo e($khuDat->tenkhudat); ?>" 
-                                    data-dientich="<?php echo e($khuDat->dientich); ?>" 
-                                    data-loaikhudat="<?php echo e($khuDat->loaiKhuDat); ?>" 
-                                    data-trangthai="<?php echo e($khuDat->trangThai); ?>" 
-                                    data-vitri="<?php echo e($khuDat->viTri); ?>" 
-                                    data-dacdiemdat="<?php echo e($khuDat->dacDiemDat); ?>" 
-                                    data-farmid="<?php echo $khuDat->IDNongtrai; ?>"
-                            >
-                                <i class="fa-solid fa-pen-to-square"></i> Sửa 
-                            </button>
-                            <button type="button" class="btn-delete" 
-                                    onclick="openDeleteModal(this)" 
-                                    data-id="<?php echo $khuDat->IDKhudat; ?>" 
-                                    data-name="<?php echo e($khuDat->tenkhudat); ?>"
-                            >
-                                <i class="fa-solid fa-trash"></i> Xóa 
-                            </button>
+                                <button type="button" class="button btn-edit" onclick="openEditModal(this)" 
+                                    data-id="<?php echo $khuDat->IDKhudat; ?>" data-name="<?php echo e($khuDat->tenkhudat); ?>" 
+                                    data-dientich="<?php echo e($khuDat->dientich); ?>" data-loaikhudat="<?php echo e($khuDat->loaiKhuDat); ?>" 
+                                    data-trangthai="<?php echo e($khuDat->trangThai); ?>" data-vitri="<?php echo e($khuDat->viTri); ?>" 
+                                    data-dacdiemdat="<?php echo e($khuDat->dacDiemDat); ?>">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button type="button" class="button btn-delete" onclick="openDeleteModal(this)" 
+                                    data-id="<?php echo $khuDat->IDKhudat; ?>" data-name="<?php echo e($khuDat->tenkhudat); ?>">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div> 
                 <?php endforeach; ?> 
             </div> 
+
+            <div id="view-table" style="overflow-x: auto;">
+                <table class="farm-table">
+                    <thead>
+                        <tr>
+                            <th>Tên khu đất</th>
+                            <th>Diện tích</th>
+                            <th>Loại</th>
+                            <th>Vị trí</th>
+                            <th>Đặc điểm</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align: center;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ( $dsKhuDat as $khuDat ): ?> 
+                        <tr>
+                            <td><b><?php echo e($khuDat->tenkhudat); ?></b></td>
+                            <td><?php echo e($khuDat->dientich); ?></td>
+                            <td><?php echo e($khuDat->loaiKhuDat); ?></td>
+                            <td><?php echo e($khuDat->viTri); ?></td>
+                            <td><?php echo e($khuDat->dacDiemDat); ?></td>
+                            <td>
+                                <span class="status-badge <?php echo $khuDat->trangThai == "Đang xử lý đất" || $khuDat->trangThai == "Đang canh tác"  ? "inactive" : ($khuDat->trangThai == "Sẵn sàng" ? "active" : "decline"); ?>" style="font-size: 0.75rem; padding: 4px 8px;"> 
+                                    <?php echo e($khuDat->trangThai); ?> 
+                                </span>
+                            </td>
+                            <td style="text-align: center;">
+                                <button type="button" class="button btn-edit" onclick="openEditModal(this)" 
+                                    data-id="<?php echo $khuDat->IDKhudat; ?>" data-name="<?php echo e($khuDat->tenkhudat); ?>" 
+                                    data-dientich="<?php echo e($khuDat->dientich); ?>" data-loaikhudat="<?php echo e($khuDat->loaiKhuDat); ?>" 
+                                    data-trangthai="<?php echo e($khuDat->trangThai); ?>" data-vitri="<?php echo e($khuDat->viTri); ?>" 
+                                    data-dacdiemdat="<?php echo e($khuDat->dacDiemDat); ?>">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button type="button" class="button btn-delete" onclick="openDeleteModal(this)" 
+                                    data-id="<?php echo $khuDat->IDKhudat; ?>" data-name="<?php echo e($khuDat->tenkhudat); ?>">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+
             <?php endif; ?> 
         <?php endif; ?>
     
@@ -199,18 +231,31 @@ $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
         </div>
     </div>
 </div>
+
 <script>
-function openModal(id) {
-    document.getElementById(id).classList.add('show');
+// Switch View Script
+function switchView(mode) {
+    const cardView = document.getElementById('view-card');
+    const tableView = document.getElementById('view-table');
+    const btnCard = document.getElementById('btn-card');
+    const btnTable = document.getElementById('btn-table');
+
+    if (mode === 'card') {
+        if(cardView) cardView.style.display = ''; 
+        if(tableView) tableView.style.display = 'none';
+        btnCard.classList.add('active');
+        btnTable.classList.remove('active');
+    } else {
+        if(cardView) cardView.style.display = 'none';
+        if(tableView) tableView.style.display = 'block';
+        btnCard.classList.remove('active');
+        btnTable.classList.add('active');
+    }
 }
 
-function closeModal(id) {
-    document.getElementById(id).classList.remove('show');
-}
-window.onclick = function(e) {
-    if (e.target.classList.contains('overlay-css')) 
-        e.target.classList.remove('show');
-}
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+window.onclick = function(e) { if (e.target.classList.contains('overlay-css')) e.target.classList.remove('show'); }
 
 function openEditModal(btn) {
     document.getElementById('edit-id').value = btn.getAttribute('data-id');
@@ -229,4 +274,3 @@ function openDeleteModal(btn) {
     openModal('modal-delete');
 }
 </script>
-

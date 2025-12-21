@@ -1,68 +1,147 @@
 <?php
+require_once __DIR__ . '/../models/NguoiDung.php';
 
-require_once __DIR__ . '/../../app/models/NguoiDung.php';
+class NguoiDungDao {
 
-class NguoiDungDao{
+    /**
+     * Lấy thông tin người dùng bằng ID
+     */
+    public static function getById($pdo, $id) {
+        $stmt = $pdo->prepare("SELECT * FROM nguoidung WHERE IDNguoidung = ?");
+        $stmt->execute([$id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row) {
+            // Trả về đối tượng NguoiDung (nếu bạn dùng Model) hoặc mảng
+            return new NguoiDung($row['IDNguoidung'], $row['Tendangnhap'], $row['Matkhau'], $row['hoten'], $row['sodienthoai'], $row['email'], $row['Vaitro'], $row['trangthai']);
+        }
+        return null;
+    }
 
-    public static function getByUsername($pdo, $username)
-    {
-        $stmt = $pdo->prepare('select * from nguoidung where tendangnhap = ?');
+    /**
+     * Lấy thông tin người dùng bằng Tên đăng nhập (Dùng để Login hoặc Check trùng)
+     */
+    public static function getByUsername($pdo, $username) {
+        $stmt = $pdo->prepare("SELECT * FROM nguoidung WHERE Tendangnhap = ?");
         $stmt->execute([$username]);
-        $data = $stmt->fetch();
+        $row = $stmt->fetch(PDO::FETCH_ASSOC); // Lấy dữ liệu dạng mảng
 
-        if ($data) {
+        if ($row) {
             return new NguoiDung(
-                $data['IDNguoidung'],
-                $data['Tendangnhap'],
-                $data['Matkhau'],
-                $data['hoten'],
-                $data['sodienthoai'],
-                $data['email'],
-                $data['Vaitro'],
-                $data['trangthai']
+                $row['IDNguoidung'], 
+                $row['Tendangnhap'], 
+                $row['Matkhau'], 
+                $row['hoten'], 
+                $row['sodienthoai'], 
+                $row['email'], 
+                $row['Vaitro'], 
+                $row['trangthai']
             );
+        }
+        return null;
+    }
+
+    /**
+     * Kiểm tra đăng nhập
+     */
+    public static function checkLogin($pdo, $username, $password) {
+        $user = self::getByUsername($pdo, $username);
+        if ($user) {
+            // Kiểm tra mật khẩu hash
+            if (password_verify($password, $user->MatKhau)) {
+                return $user;
+            }
         }
         return false;
     }
-    public static function getByUserID($pdo, $userID)
-    {
-        $stmt = $pdo->prepare('select * from nguoidung where IDNguoiDung = ?');
-        $stmt->execute([$userID]);
-        $data = $stmt->fetch();
 
-        if ($data) {
-            return new NguoiDung(
-                $data['IDNguoidung'],
-                $data['Tendangnhap'],
-                $data['Matkhau'],
-                $data['hoten'],
-                $data['sodienthoai'],
-                $data['email'],
-                $data['Vaitro'],
-                $data['trangthai']
-            );
+    /**
+     * Tạo tài khoản người dùng mới (Insert vào bảng nguoidung)
+     * Trả về ID vừa tạo nếu thành công, ngược lại trả về false
+     */
+    public static function create($pdo, $username, $passwordHash, $hoten, $sdt = '', $email = '', $systemRole = 'user') {
+        $sql = "INSERT INTO nguoidung (Tendangnhap, Matkhau, hoten, sodienthoai, email, Vaitro, trangthai) 
+                VALUES (?, ?, ?, ?, ?, ?, 'Hoạt động')";
+        $stmt = $pdo->prepare($sql);
+        
+        try {
+            if ($stmt->execute([$username, $passwordHash, $hoten, $sdt, $email, $systemRole])) {
+                return $pdo->lastInsertId();
+            }
+        } catch (PDOException $e) {
+            return false;
         }
         return false;
     }
-    public static function create($pdo, $username, $hashed_password)
-    {
-        $stmt = $pdo->prepare('insert into nguoidung (tendangnhap, matkhau) values (?, ?)');
-        return $stmt->execute([$username, $hashed_password]);
+
+    public static function getRoleInFarm($pdo, $idUser, $idNongTrai) {
+        $sql = "select vaitro from nguoidung_nongtrai where idnguoidung = ? and idnongtrai = ?";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$idUser, $idNongTrai]);
+        return $stmt->fetchColumn(); 
     }
 
-    public static function updateInfo($pdo, $id, $hoten, $sdt, $email) {
-        $sql = "update nguoidung set hoten = ?, sodienthoai = ?, email = ? where IDNguoidung = ?";
+    /**
+     * Liên kết người dùng vào một nông trại với vai trò cụ thể (Insert bảng nguoidung_nongtrai)
+     */
+    public static function addLinkNongTrai($pdo, $userId, $farmId, $role) {
+        $sql = "INSERT INTO nguoidung_nongtrai (IDNguoidung, IDNongtrai, Vaitro) VALUES (?, ?, ?)";
+        $stmt = $pdo->prepare($sql);
+        try {
+            return $stmt->execute([$userId, $farmId, $role]);
+        } catch (PDOException $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Lấy danh sách nhân viên của một nông trại cụ thể
+     * Kèm theo vai trò của họ trong nông trại đó (VaitroNongTrai)
+     */
+    public static function getNhanVienByNongTrai($pdo, $farmId) {
+        // Chỉ lấy những người có liên kết với nông trại này
+        // Có thể loại bỏ vai trò 'chủ' nếu muốn chỉ hiện nhân viên làm thuê
+        $sql = "SELECT u.*, nn.Vaitro as VaitroNongTrai 
+                FROM nguoidung u 
+                JOIN nguoidung_nongtrai nn ON u.IDNguoidung = nn.IDNguoidung 
+                WHERE nn.IDNongtrai = ? 
+                ORDER BY u.IDNguoidung DESC";
+        
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$farmId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Cập nhật thông tin cơ bản của người dùng
+     */
+    public static function updateUser($pdo, $id, $hoten, $sdt, $email) {
+        $sql = "UPDATE nguoidung SET hoten = ?, sodienthoai = ?, email = ? WHERE IDNguoidung = ?";
         $stmt = $pdo->prepare($sql);
         return $stmt->execute([$hoten, $sdt, $email, $id]);
     }
 
-    public static function changePassword($pdo, $id, $new_password_hash) {
-        $sql = "update nguoidung set Matkhau = ? where IDNguoidung = ?";
+    public static function updateNV($pdo, $id, $hoten, $sdt, $email, $trangthai) {
+        $sql = "UPDATE nguoidung SET hoten = ?, sodienthoai = ?, email = ?, trangthai = ? WHERE IDNguoidung = ?";
         $stmt = $pdo->prepare($sql);
-        return $stmt->execute([$new_password_hash, $id]);
+        return $stmt->execute([$hoten, $sdt, $email, $trangthai, $id]);
     }
-    
 
+    /**
+     * Cập nhật vai trò của nhân viên trong nông trại
+     */
+    public static function updateFarmRole($pdo, $userId, $farmId, $role) {
+        $sql = "UPDATE nguoidung_nongtrai SET Vaitro = ? WHERE IDNguoidung = ? AND IDNongtrai = ?";
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([$role, $userId, $farmId]);
+    }
+
+    /**
+     * Đổi mật khẩu người dùng
+     */
+    public static function changePassword($pdo, $id, $newPassHash) {
+        $sql = "UPDATE nguoidung SET Matkhau = ? WHERE IDNguoidung = ?";
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([$newPassHash, $id]);
+    }
 }
-
 ?>

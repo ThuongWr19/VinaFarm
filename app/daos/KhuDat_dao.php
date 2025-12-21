@@ -64,6 +64,12 @@ class KhuDatDao{
         $stmt = $pdo->prepare('delete from khudat where IDKhudat = ?');
         return $stmt->execute([$id]);
     }
+
+    public static function updateTrangThai($pdo, $id, $trangThai)
+    {
+        $stmt = $pdo->prepare('update khudat set trangthai = ? where IDKhudat = ?');
+        return $stmt->execute([$trangThai, $id]);
+    }
 }
 
 ?>

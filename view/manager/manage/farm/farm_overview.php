@@ -1,6 +1,8 @@
-
-
 <?php
+if (!$currentFarmID) {
+    echo "<h1>Tổng quan</h1>";
+    echo '<p style="color:red;">Vui lòng chọn một nông trại từ thanh bên trên để xem tổng quan chi tiết.</p>';
+} else {
 $hoatDongGanDay = NongTraiDao::hoatDongGanDay($pdo, $currentFarmID); 
 $vuMuaSapThuHoach = MuaVuDao::vuMuaSapThuHoach($pdo, $currentFarmID);
 $tonKhoSapHet = Kho_VatTuDao::tonKhoSapHet($pdo, $currentFarmID, 10);
@@ -55,12 +57,9 @@ $chiDataJSON = json_encode($chiData);
 
 $khoNongSanData = Kho_NongSanDao::getInStockByNongTraiId($pdo, $currentFarmID);
 
-if (!$currentFarmID) {
-    echo "<h1>Tổng quan</h1>";
-    echo '<p style="color:red;">Vui lòng chọn một nông trại từ thanh bên trên để xem tổng quan chi tiết.</p>';
-} else {
-    $farm = NongTraiDao::getById($pdo, $currentFarmID);
-    $currentFarmName = $farm->TenNongTrai;
+
+$farm = NongTraiDao::getById($pdo, $currentFarmID);
+$currentFarmName = $farm->TenNongTrai;
 
     if (!$farm) {
         echo "<p>Lỗi: Không tìm thấy nông trại có ID " . e($currentFarmID) . ".</p>";
@@ -89,7 +88,7 @@ if (!$currentFarmID) {
         </a>
     </div>
     <div class="card">
-        <a href="?tab=farm-users">
+        <a href="<?php echo BASE_PATH; ?>/manager/nhansu">
             <div class="card-icon"><i class="fa-solid fa-people-group"></i></div>
             <div class="card-Info">
                 <h4>Nhân sự<br>tại trang trại</h4>

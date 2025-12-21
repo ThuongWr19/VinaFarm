@@ -72,7 +72,7 @@ $loiNhuanClass = $loiNhuan >= 0 ? 'loinhuan-duong' : 'loinhuan-am';
                             <?php echo $sign; ?> <?php echo number_format($item['sotien']); ?> đ
                         </td>
                         <td class="cell-action">
-                            <button type="button" class="btn-edit btn-icon-action" onclick="openEditModal(this)" 
+                            <button type="button" class="button btn-edit" onclick="openEditModal(this)" 
                                 data-id="<?php echo $item['id']; ?>" 
                                 data-date="<?php echo $item['ngay']; ?>" 
                                 data-type="<?php echo $item['loaiphieu']; ?>"
@@ -83,7 +83,7 @@ $loiNhuanClass = $loiNhuan >= 0 ? 'loinhuan-duong' : 'loinhuan-am';
                                 title="Sửa phiếu">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button type="button" class="btn-delete btn-icon-action" onclick="openDeleteModal('<?php echo $item['id']; ?>', '<?php echo $item['phanloai']; ?>')" title="Xóa phiếu này">
+                            <button type="button" class="button btn-delete" onclick="openDeleteModal('<?php echo $item['id']; ?>', '<?php echo $item['phanloai']; ?>')" title="Xóa phiếu này">
                                 <i class="fa-solid fa-trash-can" style="font-size: 1.1rem;"></i>
                             </button>
                         </td>
@@ -102,7 +102,7 @@ $loiNhuanClass = $loiNhuan >= 0 ? 'loinhuan-duong' : 'loinhuan-am';
             </div>
             <div class="popup-content">
                 <form method="POST">
-                    <input type="hidden" name="action" value="add_phieuthuchi">
+                    <input type="hidden" name="action" value="add_taichinh">
                     
                     <div class="form-row">
                         <div class="form-col">
@@ -112,7 +112,7 @@ $loiNhuanClass = $loiNhuan >= 0 ? 'loinhuan-duong' : 'loinhuan-am';
                                 <option value="Chi">Phiếu Chi (Tiền ra)</option>
                             </select>
                         </div>
-                        <div>
+                        <div class="form-col">
                             <label>Hạng mục (*)</label>
                             <input type="text" name="phan_loai" list="list-phanloai" class="form-input-full" placeholder="VD: Tiền điện, Lương..." required>
                             <datalist id="list-phanloai">
@@ -170,7 +170,7 @@ $loiNhuanClass = $loiNhuan >= 0 ? 'loinhuan-duong' : 'loinhuan-am';
                                 <option value="Chi">Phiếu Chi (Tiền ra)</option>
                             </select>
                         </div>
-                        <div>
+                        <div class="form-col">
                             <label>Hạng mục (*)</label>
                             <input type="text" name="phan_loai" id="edit-category" list="list-phanloai" class="form-input-full" required>
                         </div>
