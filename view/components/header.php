@@ -1,3 +1,18 @@
+<?php
+$userId = get_current_user_id();
+$userRole = '';
+$isSystemAdmin = false; 
+
+if ($userId) {
+    $userObj = NguoiDungDao::getById($pdo, $userId);
+    if ($userObj) {
+        if ($userObj->VaiTro === 'admin') {
+            $isSystemAdmin = true;
+        }
+    }
+}
+?>
+
 <header>
     <ul id="nav">
         <li id="logo">
@@ -8,9 +23,15 @@
         </li>
         <li id="right"> 
             <?php if (is_logged_in()): ?> 
-                <a href="./manager/nongtrai" class="link">
-                    <i class="fa-light fa-house-chimney-window"></i> Quản lý
-                </a>
+                <?php if(!$isSystemAdmin): ?>
+                    <a href="./manager/nongtrai" class="link">
+                        <i class="fa-light fa-house-chimney-window"></i> Quản lý
+                    </a>
+                <?php elseif($isSystemAdmin): ?>
+                    <a href="./admin/user" class="link">
+                        <i class="fa-light fa-house-chimney-window"></i> Quản lý hệ thống
+                    </a>
+                <?php endif; ?>
                 <a href="./?action=logout" class="link">
                     <i class="fa-light fa-arrow-right-to-bracket"></i> Đăng xuất
                 </a> 

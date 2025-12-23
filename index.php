@@ -121,6 +121,9 @@ switch($action){
         require_once __DIR__ . '/view/manager/content.php';
         break;
 
+    case 'admin':
+        require_once __DIR__ . '/view/admin/users.php';
+        break;
     case 'home':
     case '':
     default:

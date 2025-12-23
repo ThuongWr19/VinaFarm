@@ -285,7 +285,6 @@ if ($currentFarmID) {
                     <select name="id_nongsan" required>
                         <option value="">-- Chọn loại nông sản --</option>
                         <?php foreach ($allNongSan as $p): 
-                            // SỬA LỖI: Kiểm tra các trường hợp viết hoa/thường của ID
                             $pID = $p->IDNongsan ?? $p->idNongSan ?? $p->idnongsan ?? 0;
                         ?>
                             <option value="<?= $pID ?>"><?= e($p->tenNongSan) ?> (ĐVT: <?= $p->donViTinh ?>)</option>

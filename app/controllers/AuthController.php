@@ -17,10 +17,22 @@ class AuthController {
             $user = NguoiDungDao::getByUsername($this->pdo, $username);
             
             if ($user && $user->verifyPassword($password)) {
+                
+                if ($user->trangThai === 'Bị khóa') {
+                    set_flash_message('error', 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.');
+                    redirect('/login');
+                    return;
+                }
+                // --- KẾT THÚC ĐOẠN CODE THÊM MỚI ---
+
                 $_SESSION['user_id'] = $user->IDNguoiDung;
                 $_SESSION['username'] = $user->TenDangNhap;
                 $_SESSION['role'] = $user->VaiTro;
-                redirect('/manager');
+                
+                if($user->VaiTro == 'admin')
+                    redirect('/admin/users'); 
+                else
+                    redirect('/manager/nongtrai');
             } else {
                 set_flash_message('error', 'Sai tên đăng nhập hoặc mật khẩu.');
                 redirect('/login');

@@ -17,13 +17,28 @@ class NguoiDungDao {
         return null;
     }
 
+    public static function getAll($pdo) {
+        $stmt = $pdo->prepare("SELECT * FROM nguoidung ORDER BY IDNguoidung DESC");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Xóa mềm: Chuyển trạng thái sang 'Bị khóa'
+     */
+    public static function lockUser($pdo, $id) {
+        $sql = "UPDATE nguoidung SET trangthai = 'Bị khóa' WHERE IDNguoidung = ?";
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([$id]);
+    }
+
     /**
      * Lấy thông tin người dùng bằng Tên đăng nhập (Dùng để Login hoặc Check trùng)
      */
     public static function getByUsername($pdo, $username) {
         $stmt = $pdo->prepare("SELECT * FROM nguoidung WHERE Tendangnhap = ?");
         $stmt->execute([$username]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC); // Lấy dữ liệu dạng mảng
+        $row = $stmt->fetch(PDO::FETCH_ASSOC); 
 
         if ($row) {
             return new NguoiDung(
@@ -46,7 +61,6 @@ class NguoiDungDao {
     public static function checkLogin($pdo, $username, $password) {
         $user = self::getByUsername($pdo, $username);
         if ($user) {
-            // Kiểm tra mật khẩu hash
             if (password_verify($password, $user->MatKhau)) {
                 return $user;
             }
@@ -59,6 +73,10 @@ class NguoiDungDao {
      * Trả về ID vừa tạo nếu thành công, ngược lại trả về false
      */
     public static function create($pdo, $username, $passwordHash, $hoten, $sdt = '', $email = '', $systemRole = 'user') {
+        // FIX: Nếu email rỗng thì gán là NULL để tránh lỗi Duplicate entry
+        $email = empty($email) ? null : $email;
+        $sdt = empty($sdt) ? null : $sdt; 
+
         $sql = "INSERT INTO nguoidung (Tendangnhap, Matkhau, hoten, sodienthoai, email, Vaitro, trangthai) 
                 VALUES (?, ?, ?, ?, ?, ?, 'Hoạt động')";
         $stmt = $pdo->prepare($sql);
@@ -121,6 +139,9 @@ class NguoiDungDao {
     }
 
     public static function updateNV($pdo, $id, $hoten, $sdt, $email, $trangthai) {
+        $email = empty($email) ? null : $email;
+        $sdt = empty($sdt) ? null : $sdt;
+
         $sql = "UPDATE nguoidung SET hoten = ?, sodienthoai = ?, email = ?, trangthai = ? WHERE IDNguoidung = ?";
         $stmt = $pdo->prepare($sql);
         return $stmt->execute([$hoten, $sdt, $email, $trangthai, $id]);
