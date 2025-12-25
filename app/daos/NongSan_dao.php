@@ -52,54 +52,8 @@ class NongSanDao{
         return $stmt->execute([$tenNongSan, $donViTinh, $moTa, $anhDaiDien_URL, $id]);
     }
 
-    // Đã cập nhật: Xóa dữ liệu liên quan trước khi xóa nông sản
-    // public static function delete($pdo, $id)
-    // {
-    //     // 1. Xóa chi tiết xuất bán (chitietxuatnongsan)
-    //     $stmt1 = $pdo->prepare('delete from chitietxuatnongsan where idnongsan = ?');
-    //     $stmt1->execute([$id]);
-
-    //     // 2. Xóa tồn kho (kho_nongsan)
-    //     $stmt2 = $pdo->prepare('delete from kho_nongsan where IDNongsan = ?');
-    //     $stmt2->execute([$id]);
-
-    //     // 3. Xóa phiếu thu hoạch liên quan trực tiếp đến nông sản
-    //     $stmt3 = $pdo->prepare('delete from phieuthuhoach where IDNongsan = ?');
-    //     $stmt3->execute([$id]);
-
-    //     // 4. Xử lý xóa Mùa vụ (Muavu) có trồng nông sản này
-    //     // Mùa vụ lại có con là Phân công (Phancong) và Phiếu thu hoạch (theo IDMuavu), nên phải xóa con trước.
-        
-    //     // Lấy danh sách ID các mùa vụ liên quan
-    //     $stmtGetMV = $pdo->prepare('select IDMuavu from muavu where IDNongsan = ?');
-    //     $stmtGetMV->execute([$id]);
-    //     $muavuIds = $stmtGetMV->fetchAll(PDO::FETCH_COLUMN);
-
-    //     if (!empty($muavuIds)) {
-    //         // Tạo chuỗi tham số cho câu lệnh IN (?,?,?)
-    //         $placeholders = implode(',', array_fill(0, count($muavuIds), '?'));
-
-    //         // 4a. Xóa Phân công thuộc các mùa vụ này
-    //         $stmtDelPC = $pdo->prepare("delete from phancong where IDMuavu IN ($placeholders)");
-    //         $stmtDelPC->execute($muavuIds);
-
-    //         // 4b. Xóa Phiếu thu hoạch thuộc các mùa vụ này (nếu chưa xóa hết ở bước 3)
-    //         $stmtDelPTH = $pdo->prepare("delete from phieuthuhoach where IDMuavu IN ($placeholders)");
-    //         $stmtDelPTH->execute($muavuIds);
-
-    //         // 4c. Xóa Mùa vụ
-    //         $stmtDelMV = $pdo->prepare("delete from muavu where IDMuavu IN ($placeholders)");
-    //         $stmtDelMV->execute($muavuIds);
-    //     }
-
-    //     // 5. Cuối cùng mới xóa Nông sản
-    //     $stmt = $pdo->prepare('delete from nongsan where IDNongsan = ?');
-    //     return $stmt->execute([$id]);
-    // }
-
     public static function delete($pdo, $id)
     {
-        // Thay vì DELETE FROM ..., ta dùng UPDATE
         $stmt = $pdo->prepare("UPDATE nongsan SET trangthai = 'Ngưng hoạt động' WHERE IDNongsan = ?");
         return $stmt->execute([$id]);
     }

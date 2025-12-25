@@ -31,11 +31,19 @@ $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
                 <h3 style="margin: 0; color: var(--main); margin-right: 20px;">
                     <i class="fa-solid fa-wheat-awn"></i> <?php echo e($currentFarmName); ?>
                 </h3>
+
+                
                 <div class="view-mode-group">
                     <button type="button" class="btn-mode" id="btn-card" onclick="switchView('card')" title="Xem lưới"><i class="fa-solid fa-border-all"></i></button>
                     <button type="button" class="btn-mode active" id="btn-table" onclick="switchView('table')" title="Xem danh sách"><i class="fa-solid fa-list"></i></button>
                 </div>
+                
             </div>
+
+            <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                    <input type="text" class="search-input" onkeyup="globalSearch(this)" placeholder="Tìm khu đất...">
+                </div>
 
             <button class="btn-add-new" onclick="openModal('modal-add')">
                 <i class="fa-solid fa-plus"></i> Thêm khu đất mới 
@@ -55,7 +63,17 @@ $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
                         <i class="fa-solid fa-layer-group"></i>
                     </div>
                     <div class="card-info">
-                        <h4 class="card-name"><?php echo e($khuDat->tenkhudat); ?></h4>
+                        <h4 class="card-name clickable-name" 
+                            onclick='showDetail("Thông tin Khu Đất", {
+                                "Tên khu đất": "<?php echo e($khuDat->tenkhudat); ?>",
+                                "Diện tích": "<?php echo e($khuDat->dientich); ?>",
+                                "Loại hình": "<?php echo e($khuDat->loaiKhuDat); ?>",
+                                "Vị trí": "<?php echo e($khuDat->viTri); ?>",
+                                "Đặc điểm đất": "<?php echo e($khuDat->dacDiemDat); ?>",
+                                "Trạng thái": "<?php echo e($khuDat->trangThai); ?>"
+                            })'>
+                            <?php echo e($khuDat->tenkhudat); ?>
+                        </h4>
                         <p class="card-detail">
                             <span><i class="fa-solid fa-ruler-combined"></i> Diện tích: <b><?php echo e($khuDat->dientich); ?></b></span>
                             <span><i class="fa-solid fa-warehouse"></i> Loại: <b><?php echo e($khuDat->loaiKhuDat); ?></b></span>
@@ -91,10 +109,8 @@ $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
                     <thead>
                         <tr>
                             <th>Tên khu đất</th>
-                            <th>Diện tích</th>
                             <th>Loại</th>
                             <th>Vị trí</th>
-                            <th>Đặc điểm</th>
                             <th>Trạng thái</th>
                             <th style="text-align: center;">Hành động</th>
                         </tr>
@@ -102,8 +118,16 @@ $dsKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID);
                     <tbody>
                         <?php foreach ( $dsKhuDat as $khuDat ): ?> 
                         <tr>
-                            <td><b><?php echo e($khuDat->tenkhudat); ?></b></td>
-                            <td><?php echo e($khuDat->dientich); ?></td>
+                            <td class="clickable-name" onclick='showDetail("Thông tin Khu Đất", {
+                                    "Tên khu đất": "<?php echo e($khuDat->tenkhudat); ?>",
+                                    "Diện tích": "<?php echo e($khuDat->dientich); ?> m2",
+                                    "Loại hình": "<?php echo e($khuDat->loaiKhuDat); ?>",
+                                    "Vị trí": "<?php echo e($khuDat->viTri); ?>",
+                                    "Đặc điểm đất": "<?php echo e($khuDat->dacDiemDat); ?>",
+                                    "Trạng thái": "<?php echo e($khuDat->trangThai); ?>"
+                                })'>
+                                <b><?php echo e($khuDat->tenkhudat); ?></b>
+                            </td>
                             <td><?php echo e($khuDat->loaiKhuDat); ?></td>
                             <td><?php echo e($khuDat->viTri); ?></td>
                             <td><?php echo e($khuDat->dacDiemDat); ?></td>

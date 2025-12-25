@@ -4,7 +4,6 @@ $farms = NongTraiDao::getAllByUserId($pdo, $user_id);
 ?>
 
 <style>
-    /* CSS cho nút chuyển đổi chế độ xem */
     .view-mode-group {
         display: flex;
         gap: 5px;
@@ -92,7 +91,10 @@ $farms = NongTraiDao::getAllByUserId($pdo, $user_id);
                 <i class="fa-solid fa-list"></i>
             </button>
         </div>
-
+        <div class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+            <input type="text" class="search-input" onkeyup="globalSearch(this)" placeholder="Tìm kiếm nông trại...">
+        </div>
         <button class="btn-add-new" onclick="openModal('modal-add')">
             <i class="fa-solid fa-plus"></i> Thêm trang trại mới 
         </button>

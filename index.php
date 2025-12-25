@@ -96,9 +96,9 @@ switch($action){
                     $khuDatController = new KhuDatController($pdo);
                     $khuDatController->handleRequest();
                     break;
-                case 'canhtac':
-                    $canhTacController = new CanhTacController($pdo);
-                    $canhTacController->handleRequest();
+                case 'muavu':
+                    $muaVuController = new MuaVuController($pdo);
+                    $muaVuController->handleRequest();
                     break;
                 case 'vattu':
                     $vatTuController = new VatTuController($pdo);
@@ -130,7 +130,8 @@ switch($action){
         require_once __DIR__ . '/view/home.php';
         break;
 }
-?> 
-</body>
 
-</html>
+?> 
+<?php
+require_once __DIR__ . '/view/components/footer.php';
+?>

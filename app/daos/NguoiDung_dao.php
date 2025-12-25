@@ -112,6 +112,36 @@ class NguoiDungDao {
     }
 
     /**
+     * Lấy danh sách ID các nông trại mà nhân viên đang làm việc
+     * Trả về mảng 1 chiều: [1, 5, 8...]
+     */
+    public static function getFarmIDsByUserId($pdo, $userId) {
+        $sql = "SELECT IDNongtrai FROM nguoidung_nongtrai WHERE IDNguoidung = ?";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /**
+     * Xóa liên kết nhân viên khỏi nông trại
+     */
+    public static function removeLinkNongTrai($pdo, $userId, $farmId) {
+        $sql = "DELETE FROM nguoidung_nongtrai WHERE IDNguoidung = ? AND IDNongtrai = ?";
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([$userId, $farmId]);
+    }
+
+    /**
+     * Kiểm tra xem nhân viên đã có trong nông trại chưa
+     */
+    public static function checkUserInFarm($pdo, $userId, $farmId) {
+        $sql = "SELECT COUNT(*) FROM nguoidung_nongtrai WHERE IDNguoidung = ? AND IDNongtrai = ?";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$userId, $farmId]);
+        return $stmt->fetchColumn() > 0;
+    }
+
+    /**
      * Lấy danh sách nhân viên của một nông trại cụ thể
      * Kèm theo vai trò của họ trong nông trại đó (VaitroNongTrai)
      */

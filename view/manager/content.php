@@ -63,8 +63,8 @@
             case 'khudat':
                 require_once __DIR__ . '/manage/khudat/khudat.php';
                 break;
-            case 'canhtac':
-                require_once __DIR__ . '/manage/canhtac/canhtac.php';
+            case 'muavu':
+                require_once __DIR__ . '/manage/muavu/muavu.php';
                 break;
             case 'vattu':
                 require_once __DIR__ . '/manage/vattu/vattu.php';

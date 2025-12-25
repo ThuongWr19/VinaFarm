@@ -26,6 +26,11 @@ $loiNhuanClass = $loiNhuan >= 0 ? 'loinhuan-duong' : 'loinhuan-am';
                 </span>
             </span>
         </div>
+
+        <div class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+            <input type="text" class="search-input" onkeyup="globalSearch(this)" placeholder="Tìm phiếu thu/chi...">
+        </div>
         <button class="btn-add-new" onclick="openModal('modal-add-phieu')">
             <i class="fa-solid fa-pen-to-square"></i> Lập phiếu Thu/Chi 
         </button>

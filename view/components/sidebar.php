@@ -69,8 +69,8 @@ $showKho = ($userRole === 'chủ' || $userRole === 'kho');
                     <?php endif; ?>
 
                     <?php if ($showKyThuat): ?>
-                    <li class="<?php echo ($sub_route === 'canhtac') ? 'active' : ''; ?>">
-                        <a href="<?php echo BASE_PATH; ?>/manager/canhtac">
+                    <li class="<?php echo ($sub_route === 'muavu') ? 'active' : ''; ?>">
+                        <a href="<?php echo BASE_PATH; ?>/manager/muavu">
                             <i class="fa-solid fa-tree"></i>
                             <span class="sidebar-text">Quản lý Mùa vụ</span>
                         </a>

@@ -1,6 +1,33 @@
 <?php
-class PhieuThuHoach_dao{
+require_once __DIR__ . '/../models/PhieuThuHoach.php';
+
+class PhieuThuHoach_dao {
     
+
+    public static function getAllByNongTraiId($pdo, $farmId) {
+        $sql = "SELECT p.*, mv.tenmuavu, u.hoten as NguoiThuHoach, ns.tennongsan, ns.donvitinh
+                FROM phieuthuhoach p
+                JOIN muavu mv ON p.IDMuavu = mv.IDMuavu
+                JOIN khudat kd ON mv.IDKhudat = kd.IDKhudat
+                LEFT JOIN nguoidung u ON p.IDnguoidung = u.IDNguoidung
+                LEFT JOIN nongsan ns ON p.IDNongsan = ns.IDNongsan
+                WHERE kd.IDNongtrai = ?
+                ORDER BY p.ngaythuhoach DESC, p.IDPhieuthuhoach DESC";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$farmId]);
+        return $stmt->fetchAll(PDO::FETCH_OBJ);
+    }
+    public static function getHistoryByMuaVuId($pdo, $idMuavu) {
+        $sql = "SELECT p.*, u.hoten as NguoiThuHoach
+                FROM phieuthuhoach p
+                LEFT JOIN nguoidung u ON p.IDnguoidung = u.IDNguoidung
+                WHERE p.IDMuavu = ?
+                ORDER BY p.ngaythuhoach DESC, p.IDPhieuthuhoach DESC";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$idMuavu]);
+        return $stmt->fetchAll(PDO::FETCH_OBJ);
+    }
+
     public static function getAllByMuaVuId($pdo, $muaVuId)
     {
         $stmt = $pdo->prepare('select * from phieuthuhoach where IDMuavu = ? order by ngaythuhoach desc');
@@ -43,25 +70,12 @@ class PhieuThuHoach_dao{
                 VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $pdo->prepare($sql);
-        // Execute với đầy đủ tham số
         $success = $stmt->execute([$ngaythuhoach, $nguoiDungId, $muaVuId, $idNongSan, $soLuong, $loai, $ghichu]);
 
         if ($success) {
             return $pdo->lastInsertId();
         }
         return false;
-    }
-
-    public static function update($pdo, $id, $ngaythuhoach, $ghichu)
-    {
-        $stmt = $pdo->prepare('update phieuthuhoach set ngaythuhoach = ?, ghichu = ? where IDPhieuthuhoach = ?');
-        return $stmt->execute([$ngaythuhoach, $ghichu, $id]);
-    }
-
-    public static function delete($pdo, $id)
-    {
-        $stmt = $pdo->prepare('delete from phieuthuhoach where IDPhieuthuhoach = ?');
-        return $stmt->execute([$id]);
     }
 }
 ?>

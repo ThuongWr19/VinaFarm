@@ -98,6 +98,32 @@ class Kho_NongSanDao{
         }
     }
 
+    /**
+     * MỚI: Nhập nông sản vào kho (Dùng cho chức năng Thu hoạch)
+     * Logic: Nếu đã có (Nông trại + Nông sản + Loại) thì cộng thêm số lượng. Nếu chưa thì thêm mới.
+     */
+    public static function importNongSan($pdo, $farmId, $nongSanId, $loai, $soLuong) {
+        // 1. Kiểm tra tồn tại
+        $sqlCheck = "SELECT SoLuongTon FROM kho_nongsan WHERE IDNongtrai = ? AND IDNongsan = ? AND Loai = ?";
+        $stmt = $pdo->prepare($sqlCheck);
+        $stmt->execute([$farmId, $nongSanId, $loai]);
+        $exists = $stmt->fetch(PDO::FETCH_OBJ);
+
+        if ($exists) {
+            // 2a. Đã có -> Cập nhật cộng thêm
+            $sqlUpdate = "UPDATE kho_nongsan SET SoLuongTon = SoLuongTon + ?, ngaycapnhat = NOW() 
+                          WHERE IDNongtrai = ? AND IDNongsan = ? AND Loai = ?";
+            $stmtUpdate = $pdo->prepare($sqlUpdate);
+            return $stmtUpdate->execute([$soLuong, $farmId, $nongSanId, $loai]);
+        } else {
+            // 2b. Chưa có -> Thêm mới
+            $sqlInsert = "INSERT INTO kho_nongsan (IDNongtrai, IDNongsan, Loai, SoLuongTon, mota_vitri) 
+                          VALUES (?, ?, ?, ?, 'Kho mặc định')";
+            $stmtInsert = $pdo->prepare($sqlInsert);
+            return $stmtInsert->execute([$farmId, $nongSanId, $loai, $soLuong]);
+        }
+    }
+
     public static function getInStockByNongTraiId($pdo, $nongTraiId) {
         $sql = "select kns.IDNongsan, ns.tennongsan, kns.SoLuongTon, kns.Loai, kns.mota_vitri, ns.donvitinh
                 from kho_nongsan kns

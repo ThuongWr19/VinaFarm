@@ -79,7 +79,7 @@ $currentFarmName = $farm->TenNongTrai;
         </a>
     </div>
     <div class="card">
-        <a href="<?php echo BASE_PATH; ?>/manager/canhtac">
+        <a href="<?php echo BASE_PATH; ?>/manager/muavu">
             <div class="card-icon"><i class="fa-solid fa-seedling"></i></div>
             <div class="card-Info">
                 <h4>Mùa vụ<br>đang canh tác</h4>

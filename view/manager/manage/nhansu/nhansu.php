@@ -1,19 +1,33 @@
 <?php
-// ... (Các require giữ nguyên)
 require_once __DIR__ . '/../../../../app/daos/NguoiDung_dao.php';
 require_once __DIR__ . '/../../../../app/daos/KhuDat_dao.php'; 
 require_once __DIR__ . '/../../../../app/daos/MuaVu_dao.php';
 require_once __DIR__ . '/../../../../app/daos/PhanCong_dao.php';
+require_once __DIR__ . '/../../../../app/daos/NongTrai_dao.php'; 
 
 $currentFarmID = $_SESSION['currentFarmID'] ?? null;
+$myUserId = $_SESSION['user_id'];
+
+// 1. Lấy danh sách nhân viên của nông trại hiện tại
 $listNhanVien = NguoiDungDao::getNhanVienByNongTrai($pdo, $currentFarmID);
+
+// 2. Lấy danh sách các nông trại TÔI LÀM CHỦ (để hiển thị checkbox chọn)
+$allMyFarms = NongTraiDao::getAllByUserId($pdo, $myUserId);
+
+// 3. Lấy dữ liệu hỗ trợ cho Modal Phân Công (FIXED: Bổ sung phần này để tránh lỗi undefined variable)
 $listKhuDat = KhuDatDao::getAllByNongTraiId($pdo, $currentFarmID); 
 $listMuaVu = MuaVuDao::getAllByNongTraiId($pdo, $currentFarmID);
 
+// 4. Chuẩn bị dữ liệu: Nhân viên này đang làm ở những farm nào?
+// Dữ liệu dạng: [ IDUser => [1, 2, 5] ]
+$employeeFarmMap = [];
 $tasksData = [];
+
 foreach ($listNhanVien as $nv) {
     $uid = $nv['IDNguoidung'];
     $tasksData[$uid] = PhanCongDao::getAllByUser($pdo, $uid);
+    // Gọi hàm lấy mảng ID
+    $employeeFarmMap[$uid] = NguoiDungDao::getFarmIDsByUserId($pdo, $uid);
 }
 ?>
 
@@ -22,6 +36,28 @@ foreach ($listNhanVien as $nv) {
     .btn-mode { background: transparent; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; color: #666; font-size: 1rem; transition: all 0.2s; }
     .btn-mode:hover { background: #f0f0f0; color: var(--main); }
     .btn-mode.active { background: var(--main); color: #fff; }
+    
+    /* Style cho vùng checkbox */
+    .farm-checkbox-list {
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 10px;
+        max-height: 150px;
+        overflow-y: auto;
+        background: #f9f9f9;
+    }
+    .farm-checkbox-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 6px;
+        padding: 4px;
+        background: #fff;
+        border-radius: 4px;
+        border: 1px solid #eee;
+    }
+    .farm-checkbox-item:hover { background: #eef; }
+    .farm-checkbox-item input { margin-right: 8px; width: 16px; height: 16px; cursor: pointer;}
+    .farm-checkbox-item label { cursor: pointer; margin: 0; font-weight: normal; font-size: 0.95rem;}
 </style>
 
 <div id="manage-area-page">
@@ -34,120 +70,126 @@ foreach ($listNhanVien as $nv) {
                 <button type="button" class="btn-mode" id="btn-card" onclick="switchView('card')" title="Xem lưới"><i class="fa-solid fa-border-all"></i></button>
                 <button type="button" class="btn-mode active" id="btn-table" onclick="switchView('table')" title="Xem danh sách"><i class="fa-solid fa-list"></i></button>
             </div>
+            
         </div>
-       
+        <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" class="search-input" onkeyup="globalSearch(this)" placeholder="Tìm nhân viên...">
+            </div>
         <button class="btn-add-new" onclick="openModal('modal-add-user')">
             <i class="fa-solid fa-user-plus"></i> Thêm nhân viên
         </button>
     </div>
 
-    <?php if (empty($listNhanVien)): ?>
-        <div style="text-align:center; padding:30px; background:#fff; border-radius:8px;">
-            <p>Chưa có nhân viên nào.</p>
-        </div>
-    <?php else: ?>
-        
-        <div class="cards" id="view-card" style="display: none;">
-            <?php foreach ($listNhanVien as $nv): 
-                 $role = $nv['VaitroNongTrai'] ?? 'nhân viên';
-            ?>
-            <div class="card">
-                <div class="card-icon-wrapper" style="background: #e3f2fd; color: #2196F3;">
-                    <i class="fa-solid fa-user"></i>
-                </div>
-                <div class="card-info">
-                    <h4 class="card-name"><?= htmlspecialchars($nv['hoten']) ?></h4>
-                    <p style="font-size:0.9rem; color:#666;">@<?= htmlspecialchars($nv['Tendangnhap']) ?></p>
-                    <p class="card-detail">
-                         <span><i class="fa-solid fa-phone"></i> <?= $nv['sodienthoai'] ?></span>
-                         <span><i class="fa-solid fa-id-badge"></i> <?= ucfirst($role) ?></span>
-                    </p>
-                </div>
-                <div class="card-footer">
-                    <span class="status-badge badge <?= $nv['trangthai'] == 'Hoạt động' ? 'badge-green' : 'badge-red' ?>">
-                        <?= $nv['trangthai'] ?>
-                    </span>
-                    <div class="card-actions">
-                         <button type="button" class="button btn-edit" title="Sửa thông tin" 
-                                onclick="openEditUser('<?= $nv['IDNguoidung'] ?>', '<?= htmlspecialchars($nv['hoten']) ?>', '<?= $nv['sodienthoai'] ?>', '<?= $role ?>', '<?= $nv['trangthai'] ?>')">
-                                <i class="fa-solid fa-pen"></i>
+    <div id="view-table" style="overflow-x:auto; background:#fff; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.05);">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="background:#f8f9fa; border-bottom:2px solid #eee;">
+                    <th style="padding:12px;">Họ và tên</th>
+                    <th style="padding:12px;">Tài khoản</th>
+                    <th style="padding:12px;">SĐT</th>
+                    <th style="padding:12px;">Trạng thái</th>
+                    <th style="padding:12px;">Vai trò</th>
+                    <th style="padding:12px; text-align:center;">Thao tác</th>
+                    <th style="padding:12px; text-align:center;">Phân công</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($listNhanVien as $nv): 
+                     $role = $nv['VaitroNongTrai'] ?? 'nhân viên';
+                     $uid = $nv['IDNguoidung'];
+                     $userFarmsJson = json_encode($employeeFarmMap[$uid] ?? []);
+                ?>
+                <tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:12px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="width:30px; height:30px; background:#e3f2fd; color:#2196F3; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <b class="clickable-name" onclick='showDetail("Thông tin Nhân viên", {
+                                "Họ và tên": "<?= e($nv["hoten"]) ?>",
+                                "Tên đăng nhập": "<?= e($nv["Tendangnhap"]) ?>",
+                                "Số điện thoại": "<?= $nv["sodienthoai"] ?>",
+                                "Vai trò": "<?= ucfirst($role) ?>",
+                                "Trạng thái": "<?= $nv["trangthai"] ?>"
+                            })'>
+                                <?= e($nv['hoten']) ?>
+                            </b>
+                        </div>
+                    </td>
+                    <td style="padding:12px;"><?= e($nv['Tendangnhap']) ?></td>
+                    <td style="padding:12px;"><?= $nv['sodienthoai'] ?></td>
+                    <td style="padding:12px;"><small class="status-badge badge <?= $nv['trangthai'] == 'Hoạt động' ? 'badge-green' : 'badge-red' ?>"><?= $nv['trangthai'] ?></small></td>
+                    <td style="padding:12px;"><?= ucfirst($role) ?></td>
+                    <td style="padding:12px; text-align:center;">
+                        <button type="button" class="button btn-edit" title="Sửa & Phân công" 
+                            onclick='openEditUser("<?= $uid ?>", "<?= e($nv['hoten']) ?>", "<?= $nv['sodienthoai'] ?>", "<?= $role ?>", "<?= $nv['trangthai'] ?>", <?= $userFarmsJson ?>)'>
+                            <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button type="button" class="button btn-delete" title="Đổi mật khẩu" 
-                                onclick="openPassModal('<?= $nv['IDNguoidung'] ?>', '<?= htmlspecialchars($nv['Tendangnhap']) ?>')">
-                                <i class="fa-solid fa-key"></i>
+                        <button type="button" class="button btn-delete" title="Đổi mật khẩu" onclick="openPassModal('<?= $uid ?>', '<?= e($nv['Tendangnhap']) ?>')">
+                            <i class="fa-solid fa-key"></i>
                         </button>
-                        <?php if($role !== 'chủ'): ?>
-                        <button class="btn-edit button" style="background:#e3f2fd; color:#1976D2; border:none;" onclick="showTasks(<?= $nv['IDNguoidung'] ?>, '<?= htmlspecialchars($nv['hoten']) ?>')">
-                                <i class="fa-solid fa-list-check"></i>
+                    </td>
+                    <td style="padding:12px; text-align:center;">
+                        <button class="btn-edit button" style="background:#e3f2fd; color:#1976D2; border:none;" onclick="showTasks(<?= $uid ?>, '<?= e($nv['hoten']) ?>')">
+                            <i class="fa-solid fa-list-check"></i> Chi tiết
                         </button>
-                        <?php endif; ?>
-                    </div>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="cards" id="view-card" style="display: none;">
+         <?php foreach ($listNhanVien as $nv): 
+             $role = $nv['VaitroNongTrai'] ?? 'nhân viên';
+             $uid = $nv['IDNguoidung'];
+             $userFarmsJson = json_encode($employeeFarmMap[$uid] ?? []);
+        ?>
+        <div class="card">
+            <div class="card-icon-wrapper" style="background: #e3f2fd; color: #2196F3;">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="card-info">
+                <h4 class="card-name clickable-name" onclick='showDetail("Thông tin Nhân viên", {
+                    "Họ và tên": "<?= e($nv["hoten"]) ?>",
+                    "Tên đăng nhập": "<?= e($nv["Tendangnhap"]) ?>",
+                    "Số điện thoại": "<?= $nv["sodienthoai"] ?>",
+                    "Vai trò": "<?= ucfirst($role) ?>",
+                    "Trạng thái": "<?= $nv["trangthai"] ?>"
+                })'>
+                    <?= e($nv['hoten']) ?>
+                </h4>
+                <p style="font-size:0.9rem; color:#666;">@<?= e($nv['Tendangnhap']) ?></p>
+                <p class="card-detail">
+                     <span><i class="fa-solid fa-phone"></i> <?= $nv['sodienthoai'] ?></span>
+                     <span><i class="fa-solid fa-id-badge"></i> <?= ucfirst($role) ?></span>
+                </p>
+            </div>
+            <div class="card-footer">
+                <span class="status-badge badge <?= $nv['trangthai'] == 'Hoạt động' ? 'badge-green' : 'badge-red' ?>">
+                    <?= $nv['trangthai'] ?>
+                </span>
+                <div class="card-actions">
+                     <button type="button" class="button btn-edit" title="Sửa thông tin" 
+                            onclick='openEditUser("<?= $uid ?>", "<?= e($nv['hoten']) ?>", "<?= $nv['sodienthoai'] ?>", "<?= $role ?>", "<?= $nv['trangthai'] ?>", <?= $userFarmsJson ?>)'>
+                            <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button type="button" class="button btn-delete" title="Đổi mật khẩu" 
+                            onclick="openPassModal('<?= $uid ?>', '<?= e($nv['Tendangnhap']) ?>')">
+                            <i class="fa-solid fa-key"></i>
+                    </button>
+                    <?php if($role !== 'chủ'): ?>
+                    <button class="btn-edit button" style="background:#e3f2fd; color:#1976D2; border:none;" onclick="showTasks(<?= $uid ?>, '<?= e($nv['hoten']) ?>')">
+                            <i class="fa-solid fa-list-check"></i>
+                    </button>
+                    <?php endif; ?>
                 </div>
             </div>
-            <?php endforeach; ?>
         </div>
-
-        <div id="view-table" style="overflow-x:auto; background:#fff; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.05);">
-            <table style="width:100%; border-collapse:collapse;">
-                <thead>
-                    <tr style="background:#f8f9fa; border-bottom:2px solid #eee;">
-                        <th style="padding:12px;">Họ và tên</th>
-                        <th style="padding:12px;">Tên tài khoản</th>
-                        <th style="padding:12px;">SĐT</th>
-                        <th style="padding:12px; width: 150px;">Trạng thái</th>
-                        <th style="padding:12px; width: 150px;">Vai trò</th>
-                        <th style="padding:12px; text-align:center;">Thao tác</th>
-                        <th style="padding:12px; text-align:center;">Phân công</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($listNhanVien as $nv): 
-                         $role = $nv['VaitroNongTrai'] ?? 'nhân viên';
-                    ?>
-                    <tr style="border-bottom:1px solid #eee;">
-                        <td style="padding:12px;">
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <div style="width:30px; height:30px; background:#e3f2fd; color:#2196F3; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size: 0.8rem;">
-                                    <i class="fa-solid fa-user"></i>
-                                </div>
-                                <b><?= htmlspecialchars($nv['hoten']) ?></b>
-                            </div>
-                        </td>
-                        <td style="padding:12px; text-align:center;"><?= htmlspecialchars($nv['Tendangnhap']) ?></td>
-                        <td style="padding:12px;"><?= $nv['sodienthoai'] ?></td>
-                        <td style="padding:12px;">
-                            <small class="status-badge badge <?= $nv['trangthai'] == 'Hoạt động' ? 'badge-green' : 'badge-red' ?>">
-                                <?= $nv['trangthai'] ?>
-                            </small>
-                        </td>
-                        <td style="padding:12px;">
-                            <span style="background:#f1f1f1; padding:4px 8px; border-radius:4px; font-size:0.85rem; border:1px solid #ddd;">
-                                <?= ucfirst($role) ?>
-                            </span>
-                        </td>
-                        <td style="padding:12px; text-align:center;">
-                            <button type="button" class="button btn-edit" title="Sửa thông tin" 
-                                onclick="openEditUser('<?= $nv['IDNguoidung'] ?>', '<?= htmlspecialchars($nv['hoten']) ?>', '<?= $nv['sodienthoai'] ?>', '<?= $role ?>', '<?= $nv['trangthai'] ?>')">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button type="button" class="button btn-delete" title="Đổi mật khẩu" 
-                                onclick="openPassModal('<?= $nv['IDNguoidung'] ?>', '<?= htmlspecialchars($nv['Tendangnhap']) ?>')">
-                                <i class="fa-solid fa-key"></i>
-                            </button>
-                        </td>
-                        <td style="padding:12px; text-align:center;">
-                        <?php if($role !== 'chủ'): ?>
-                            <button class="btn-edit button" style="background:#e3f2fd; color:#1976D2; border:none;" onclick="showTasks(<?= $nv['IDNguoidung'] ?>, '<?= htmlspecialchars($nv['hoten']) ?>')">
-                                <i class="fa-solid fa-list-check"></i> Chi tiết
-                            </button>
-                        <?php endif; ?>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
+        <?php endforeach; ?>
+    </div>
 
     <div id="modal-add-user" class="overlay-css">
         <div class="popup">
@@ -156,22 +198,40 @@ foreach ($listNhanVien as $nv) {
                 <form action="" method="POST">
                     <input type="hidden" name="action" value="add_user">
                     
-                    <label>Tên đăng nhập <span style="color:red">*</span></label>
-                    <input type="text" name="username" required placeholder="VD: nhanvien_a">
-
-                    <label>Mật khẩu <span style="color:red">*</span></label>
-                    <input type="password" name="password" required placeholder="Nhập mật khẩu...">
+                    <div style="display:flex; gap:10px;">
+                        <div style="flex:1;">
+                            <label>Tên đăng nhập <span style="color:red">*</span></label>
+                            <input type="text" name="username" required>
+                        </div>
+                        <div style="flex:1;">
+                             <label>Mật khẩu <span style="color:red">*</span></label>
+                             <input type="password" name="password" required>
+                        </div>
+                    </div>
 
                     <label>Họ và tên</label>
-                    <input type="text" name="hoten" required placeholder="VD: Nguyễn Văn A">
-
+                    <input type="text" name="hoten" required>
+                    
                     <label>Số điện thoại</label>
-                    <input type="text" name="sodienthoai" placeholder="09xxxx...">
+                    <input type="text" name="sodienthoai">
 
-                    <label>Vai trò trong nông trại</label>
+                    <label style="margin-top:10px; font-weight:bold;">Làm việc tại các nông trại:</label>
+                    <div class="farm-checkbox-list">
+                        <?php foreach ($allMyFarms as $farm): 
+                            if ($farm->UserRole !== 'chủ') continue;
+                        ?>
+                        <div class="farm-checkbox-item">
+                            <input type="checkbox" name="farm_ids[]" value="<?= $farm->IDNongTrai ?>" 
+                                   id="add_farm_<?= $farm->IDNongTrai ?>" 
+                                   <?= $farm->IDNongTrai == $currentFarmID ? 'checked' : '' ?>>
+                            <label for="add_farm_<?= $farm->IDNongTrai ?>"><?= e($farm->TenNongTrai) ?></label>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <label style="margin-top:10px;">Vai trò chung</label>
                     <select name="role_nongtrai" required>
-                        <option value="nhân viên">Nhân viên (Lao động)</option>
-                        <option value="kỹ thuật">Kỹ thuật viên</option>
+                        <option value="kỹ thuật">Kỹ thuật</option>
                         <option value="kho">Thủ kho</option>
                     </select>
 
@@ -186,7 +246,7 @@ foreach ($listNhanVien as $nv) {
 
     <div id="modal-edit-user" class="overlay-css">
         <div class="popup">
-            <div class="popup-header"><h3>Sửa thông tin</h3><span class="close" onclick="closeModal('modal-edit-user')">&times;</span></div>
+            <div class="popup-header"><h3>Sửa thông tin & Nơi làm việc</h3><span class="close" onclick="closeModal('modal-edit-user')">&times;</span></div>
             <div class="popup-content">
                 <form action="" method="POST">
                     <input type="hidden" name="action" value="edit_user">
@@ -198,11 +258,25 @@ foreach ($listNhanVien as $nv) {
                     <label>Số điện thoại</label>
                     <input type="text" name="sodienthoai" id="edit_sdt">
 
-                    <div style="display:flex; gap:10px;">
+                    <label style="margin-top:10px; font-weight:bold; color:var(--main);">Chỉ định nơi làm việc:</label>
+                    <div class="farm-checkbox-list">
+                        <?php foreach ($allMyFarms as $farm): 
+                             if ($farm->UserRole !== 'chủ') continue;
+                        ?>
+                        <div class="farm-checkbox-item">
+                            <input type="checkbox" name="farm_ids[]" 
+                                   value="<?= $farm->IDNongTrai ?>" 
+                                   class="edit-farm-checkbox"
+                                   id="edit_farm_<?= $farm->IDNongTrai ?>">
+                            <label for="edit_farm_<?= $farm->IDNongTrai ?>"><?= e($farm->TenNongTrai) ?></label>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div style="display:flex; gap:10px; margin-top:10px;">
                         <div style="flex:1;">
                             <label>Vai trò</label>
                             <select name="role_nongtrai" id="edit_role">
-                                <option value="nhân viên">Nhân viên</option>
                                 <option value="kỹ thuật">Kỹ thuật</option>
                                 <option value="kho">Kho</option>
                             </select>
@@ -211,7 +285,7 @@ foreach ($listNhanVien as $nv) {
                             <label>Trạng thái</label>
                             <select name="trangthai" id="edit_status">
                                 <option value="Hoạt động">Hoạt động</option>
-                                <option value="Bị khóa">Khóa tài khoản</option>
+                                <option value="Bị khóa">Khóa</option>
                             </select>
                         </div>
                     </div>
@@ -229,17 +303,14 @@ foreach ($listNhanVien as $nv) {
         <div class="popup">
             <div class="popup-header"><h3>Đổi mật khẩu</h3><span class="close" onclick="closeModal('modal-pass')">&times;</span></div>
             <div class="popup-content">
-                <p>Đổi mật khẩu cho: <b id="pass_username"></b></p>
+                <p>User: <b id="pass_username"></b></p>
                 <form action="" method="POST">
                     <input type="hidden" name="action" value="change_pass">
                     <input type="hidden" name="user_id" id="pass_user_id">
-
                     <label>Mật khẩu mới</label>
-                    <input type="password" name="new_password" required placeholder="Nhập mật khẩu mới...">
-
+                    <input type="password" name="new_password" required>
                     <div class="form-actions-btn">
-                        <button type="button" class="btn-cancel" onclick="closeModal('modal-pass')">Hủy</button>
-                        <button type="submit" class="btn-submit">Xác nhận đổi</button>
+                        <button type="submit" class="btn-submit">Xác nhận</button>
                     </div>
                 </form>
             </div>
@@ -295,9 +366,9 @@ foreach ($listNhanVien as $nv) {
                             <label>Chọn Khu đất</label>
                             <select id="selectKhuDat" onchange="updateDoiTuongId(this)" style="width:100%; padding:8px;">
                                 <option value="">-- Chọn khu đất --</option>
-                                <?php foreach($listKhuDat as $kd): ?>
+                                <?php if (!empty($listKhuDat)): foreach($listKhuDat as $kd): ?>
                                     <option value="<?= $kd->IDKhudat ?>"><?= $kd->tenkhudat ?></option>
-                                <?php endforeach; ?>
+                                <?php endforeach; endif; ?>
                             </select>
                         </div>
 
@@ -305,9 +376,9 @@ foreach ($listNhanVien as $nv) {
                             <label>Chọn Mùa vụ</label>
                             <select id="selectMuaVu" onchange="updateDoiTuongId(this)" style="width:100%; padding:8px;">
                                 <option value="">-- Chọn mùa vụ --</option>
-                                <?php foreach($listMuaVu as $mv): ?>
+                                <?php if (!empty($listMuaVu)): foreach($listMuaVu as $mv): ?>
                                     <option value="<?= $mv->IDMuavu ?>"><?= $mv->tenmuavu ?></option>
-                                <?php endforeach; ?>
+                                <?php endforeach; endif; ?>
                             </select>
                         </div>
 
@@ -332,50 +403,52 @@ foreach ($listNhanVien as $nv) {
 <script>
     const tasksData = <?= json_encode($tasksData) ?>;
 
-    // Toggle View Script
+    // Logic Toggle view
     function switchView(mode) {
-        const cardView = document.getElementById('view-card');
-        const tableView = document.getElementById('view-table');
-        const btnCard = document.getElementById('btn-card');
-        const btnTable = document.getElementById('btn-table');
-
-        if (mode === 'card') {
-            cardView.style.display = '';
-            tableView.style.display = 'none';
-            btnCard.classList.add('active');
-            btnTable.classList.remove('active');
-        } else {
-            cardView.style.display = 'none';
-            tableView.style.display = 'block';
-            btnCard.classList.remove('active');
-            btnTable.classList.add('active');
-        }
+        document.getElementById('view-card').style.display = (mode === 'card') ? '' : 'none';
+        document.getElementById('view-table').style.display = (mode === 'table') ? '' : 'none';
+        document.getElementById('btn-card').classList.toggle('active', mode === 'card');
+        document.getElementById('btn-table').classList.toggle('active', mode === 'table');
     }
 
     function openModal(id) { document.getElementById(id).classList.add('show'); }
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-    
-    // JS Mở modal Sửa
-    function openEditUser(id, name, phone, role, status) {
+
+    // HÀM QUAN TRỌNG: Mở modal sửa và tự động check các nông trại
+    function openEditUser(id, name, phone, role, status, currentFarmIds) {
         document.getElementById('edit_user_id').value = id;
         document.getElementById('edit_hoten').value = name;
         document.getElementById('edit_sdt').value = phone;
         document.getElementById('edit_role').value = role.toLowerCase(); 
         document.getElementById('edit_status').value = status;
+        
+        // 1. Bỏ check hết tất cả trước
+        const checkboxes = document.querySelectorAll('.edit-farm-checkbox');
+        checkboxes.forEach(cb => cb.checked = false);
+
+        // 2. Check vào các farm mà user đang tham gia
+        if (Array.isArray(currentFarmIds)) {
+            currentFarmIds.forEach(farmId => {
+                const cb = document.getElementById('edit_farm_' + farmId);
+                if (cb) cb.checked = true;
+            });
+        }
+        
         openModal('modal-edit-user');
     }
 
-    // JS Mở modal Đổi pass
     function openPassModal(id, username) {
         document.getElementById('pass_user_id').value = id;
         document.getElementById('pass_username').innerText = username;
         openModal('modal-pass');
     }
 
-    // JS Hiển thị Task (Giữ nguyên logic cũ)
+    // JS Hiển thị Task (Đã có HTML để fill dữ liệu)
     function showTasks(userId, userName) {
-        document.getElementById('task_user_name').innerText = userName;
+        // Lỗi cũ xảy ra ở dòng dưới do không tìm thấy element 'task_user_name'
+        document.getElementById('task_user_name').innerText = userName; 
         document.getElementById('nhan_vien_id_assign').value = userId;
+        
         const tbody = document.getElementById('task_table_body');
         tbody.innerHTML = '';
         const tasks = tasksData[userId] || [];
@@ -384,6 +457,7 @@ foreach ($listNhanVien as $nv) {
             tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:15px; color:#999;">Chưa có nhiệm vụ nào.</td></tr>';
         } else {
             tasks.forEach(t => {
+                // Xử lý hiển thị an toàn nếu dữ liệu null
                 let badge = t.IDKhudat ? '<span class="status-badge maintenance">Đất</span>' : (t.IDMuavu ? '<span class="status-badge active">Vụ</span>' : 'Khác');
                 let target = t.tenkhudat || t.tenmuavu || '---';
                 let tr = document.createElement('tr');
@@ -411,8 +485,13 @@ foreach ($listNhanVien as $nv) {
         const type = document.getElementById('taskTypeSelect').value;
         document.getElementById('groupKhuDat').style.display = (type === 'khudat') ? 'block' : 'none';
         document.getElementById('groupMuaVu').style.display = (type === 'muavu') ? 'block' : 'none';
-        document.getElementById('selectKhuDat').value = '';
-        document.getElementById('selectMuaVu').value = '';
+        
+        const selDat = document.getElementById('selectKhuDat');
+        const selVu = document.getElementById('selectMuaVu');
+        
+        if(selDat) selDat.value = '';
+        if(selVu) selVu.value = '';
+        
         document.getElementById('doi_tuong_id_input').value = '';
     }
 

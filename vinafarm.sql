@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Dec 21, 2025 at 05:20 PM
+-- Generation Time: Dec 25, 2025 at 08:24 PM
 -- Server version: 9.1.0
 -- PHP Version: 8.3.14
 
@@ -20,6 +20,37 @@ SET time_zone = "+00:00";
 --
 -- Database: `vinafarm`
 --
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `dondathang`
+--
+
+DROP TABLE IF EXISTS `dondathang`;
+CREATE TABLE IF NOT EXISTS `dondathang` (
+  `IDDonHang` int NOT NULL AUTO_INCREMENT,
+  `IDNongtrai` int NOT NULL,
+  `IDNongsan` int NOT NULL,
+  `Loai` varchar(30) NOT NULL,
+  `NguoiMua` varchar(100) NOT NULL,
+  `SoLuong` decimal(10,2) NOT NULL,
+  `DonGia` decimal(10,2) NOT NULL,
+  `DaCoc` decimal(15,2) DEFAULT '0.00',
+  `NgayDat` date NOT NULL,
+  `NgayGiaoDuKien` date DEFAULT NULL,
+  `GhiChu` text,
+  `TrangThai` enum('Chờ giao','Đã giao','Đã hủy') DEFAULT 'Chờ giao',
+  PRIMARY KEY (`IDDonHang`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `dondathang`
+--
+
+INSERT INTO `dondathang` (`IDDonHang`, `IDNongtrai`, `IDNongsan`, `Loai`, `NguoiMua`, `SoLuong`, `DonGia`, `DaCoc`, `NgayDat`, `NgayGiaoDuKien`, `GhiChu`, `TrangThai`) VALUES
+(4, 5, 2, '111', 'Nguyễn Hoàng Lợi', 1.00, 22222.00, 10000.00, '2025-12-23', '2025-12-25', '123', 'Đã giao'),
+(5, 5, 2, '111', 'Nguyễn Hoàng Lợi', 1.00, 20000.00, 20000.00, '2025-12-23', '2026-01-01', '2222', 'Đã giao');
 
 -- --------------------------------------------------------
 
@@ -44,11 +75,13 @@ CREATE TABLE IF NOT EXISTS `kho_nongsan` (
 --
 
 INSERT INTO `kho_nongsan` (`IDNongtrai`, `IDNongsan`, `Loai`, `SoLuongTon`, `mota_vitri`, `ngaycapnhat`) VALUES
-(5, 1, '12', 0.00, 'Kho 1', '2025-12-21 09:24:33'),
-(5, 1, '123', 123.00, 'Kho 3', '2025-12-21 17:05:27'),
-(5, 1, 'Loại 1', 13344.00, 'Kho 2', '2025-12-21 17:06:29'),
-(5, 1, 'Loại 2', 4445.00, '1', '2025-12-21 17:02:40'),
-(5, 2, '111', 111111.00, 'Kho thu hoạch', '2025-12-21 17:20:22');
+(5, 2, '111', 111109.00, 'Kho thu hoạch', '2025-12-23 07:51:04'),
+(5, 2, '123', 123.00, 'Kho thu hoạch', '2025-12-23 14:55:40'),
+(5, 2, '33', 122.00, 'Kho thu hoạch', '2025-12-25 20:13:57'),
+(5, 2, 'Loại 2', 1233.00, 'Kho thu hoạch', '2025-12-25 20:14:20'),
+(7, 2, '123', 492.00, 'Kho thu hoạch', '2025-12-23 10:10:12'),
+(7, 2, 'Hàng xô', 1332.00, 'Kho thu hoạch', '2025-12-23 10:09:03'),
+(7, 2, 'Loại 1', 25699.00, 'Kho thu hoạch', '2025-12-23 10:03:51');
 
 -- --------------------------------------------------------
 
@@ -93,14 +126,15 @@ CREATE TABLE IF NOT EXISTS `khudat` (
   `IDNongtrai` int NOT NULL,
   PRIMARY KEY (`IDKhudat`),
   KEY `FK_KhuDat_NongTrai` (`IDNongtrai`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `khudat`
 --
 
 INSERT INTO `khudat` (`IDKhudat`, `tenkhudat`, `dientich`, `loaikhudat`, `trangthai`, `vitri`, `dacdiemdat`, `IDNongtrai`) VALUES
-(2, 'Khu B1 - Cánh đồng', 22.00, 'Nhà kính', 'Sẵn sàng', 'Khu trung tâm, gần cổng chính', 'Giá thể xơ dừa đã qua xử lý', 5);
+(2, 'Khu B1 - Cánh đồng', 22.00, 'Nhà kính', 'Đang canh tác', 'Khu trung tâm, gần cổng chính', 'Giá thể xơ dừa đã qua xử lý', 5),
+(3, '123', 123.00, 'Nhà lưới', 'Sẵn sàng', '123', '123', 7);
 
 -- --------------------------------------------------------
 
@@ -122,14 +156,23 @@ CREATE TABLE IF NOT EXISTS `muavu` (
   PRIMARY KEY (`IDMuavu`),
   KEY `FK_MuaVu_KhuDat` (`IDKhudat`),
   KEY `FK_MuaVu_NongSan` (`IDNongsan`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `muavu`
 --
 
 INSERT INTO `muavu` (`IDMuavu`, `tenmuavu`, `ngaybatdau`, `ngaydukien_thuhoach`, `trangthai`, `sanluong_dukien`, `sanluong_thucte`, `IDKhudat`, `IDNongsan`) VALUES
-(4, 'Vụ Cà chua T12/2025', '2026-01-01', '2026-01-07', 'Đã thu hoạch', 111.00, 111111.00, 2, 2);
+(5, '123', '2025-12-24', '2025-12-25', 'Đã thu hoạch', 1222.00, 123.00, 2, 2),
+(6, '345', '2025-12-24', '2026-01-01', 'Đã thu hoạch', 122.00, 1233.00, 3, 2),
+(7, '12333333', '2025-12-30', '2026-01-01', 'Đã thu hoạch', 123.00, 24466.00, 3, 2),
+(8, '123', '2026-01-02', '2026-02-05', 'Đã thu hoạch', 123.00, 246.00, 3, 2),
+(9, '444', '2025-12-26', '2025-12-29', 'Đã thu hoạch', 44.00, 1332.00, 3, 2),
+(10, '12333', '2025-12-25', '2025-12-27', 'Đã thu hoạch', 123.00, 123.00, 3, 2),
+(11, '123', '2025-12-17', '2025-12-23', 'Đã thu hoạch', 123.00, 0.00, 2, 2),
+(12, '12', '2026-01-02', '2025-12-25', 'Đang trồng', 123.00, 1478.00, 2, 2),
+(13, '133', '2026-01-01', '2026-01-09', 'Đã hủy', 123.00, 0.00, 2, 2),
+(14, 'Vụ Nấm rơm T10/2025', '2025-12-17', '2025-12-24', 'Đang trồng', 123.00, 0.00, 2, 3);
 
 -- --------------------------------------------------------
 
@@ -150,7 +193,7 @@ CREATE TABLE IF NOT EXISTS `nguoidung` (
   PRIMARY KEY (`IDNguoidung`),
   UNIQUE KEY `Tendangnhap` (`Tendangnhap`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `nguoidung`
@@ -158,9 +201,11 @@ CREATE TABLE IF NOT EXISTS `nguoidung` (
 
 INSERT INTO `nguoidung` (`IDNguoidung`, `Tendangnhap`, `Matkhau`, `hoten`, `sodienthoai`, `email`, `Vaitro`, `trangthai`) VALUES
 (1, 'chu', '$2y$10$5Z9gkm1YGqY1ATguowuWPOqv4VdqZbuSX0ARepgvLsqK1.QHCjY5q', 'Nguyễn Văn Thưởng', '123', 'admin@gmail.com', 'user', 'Hoạt động'),
-(2, 'nv1', '$2y$10$Z7Apy6fQY1nr7eotTihRxubAxKy98bZA.hqFC4wBAATD9UCuLd.oG', 'nhanvien1', NULL, NULL, 'user', 'Hoạt động'),
+(2, 'nv1', '$2y$10$Z7Apy6fQY1nr7eotTihRxubAxKy98bZA.hqFC4wBAATD9UCuLd.oG', 'nhanvien1', NULL, NULL, 'user', 'Bị khóa'),
 (3, 'kho', '$2y$10$.KWMcbH1PqEUiSwlnPn3ouM3cIvHXUIu4EU.hDwS5CBufyOrJRYdK', 'kho', NULL, NULL, 'user', 'Hoạt động'),
-(4, 'kythuat', '$2y$10$k6xbgYG7nBHxUgWjlJFCZO3a4tFAhUbaHMYxAzPjVwy.I4pXm1XgW', 'Kỹ thuật', '12333333333333', NULL, 'user', 'Bị khóa');
+(4, 'kythuat', '$2y$10$k6xbgYG7nBHxUgWjlJFCZO3a4tFAhUbaHMYxAzPjVwy.I4pXm1XgW', 'Kỹ thuật', '12333333333333', NULL, 'user', 'Hoạt động'),
+(5, 'admin', '$2y$10$gOSzsgeU06NmS74olDwdFOchOKbM9VhgedTIr6LrSBDPfco2qeJcG', 'admin', '', '', 'admin', 'Hoạt động'),
+(6, 'test1', '$2y$10$ZMDgTStATFuefjdIMeNU8eKr/UdMX2AL7OC4ZsAwAqIKElm9J/cvG', 'test', '12333333333333', NULL, 'user', 'Hoạt động');
 
 -- --------------------------------------------------------
 
@@ -183,8 +228,11 @@ CREATE TABLE IF NOT EXISTS `nguoidung_nongtrai` (
 
 INSERT INTO `nguoidung_nongtrai` (`IDNguoidung`, `IDNongtrai`, `Vaitro`) VALUES
 (1, 5, 'chủ'),
+(1, 7, 'chủ'),
 (3, 5, 'kho'),
-(4, 5, 'kỹ thuật');
+(3, 7, 'kho'),
+(4, 5, 'kỹ thuật'),
+(6, 5, '');
 
 -- --------------------------------------------------------
 
@@ -201,7 +249,7 @@ CREATE TABLE IF NOT EXISTS `nongsan` (
   `anhdaidien_url` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `trangthai` enum('Hoạt động','Ngưng hoạt động') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'Hoạt động',
   PRIMARY KEY (`IDNongsan`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `nongsan`
@@ -209,7 +257,8 @@ CREATE TABLE IF NOT EXISTS `nongsan` (
 
 INSERT INTO `nongsan` (`IDNongsan`, `tennongsan`, `donvitinh`, `mota`, `anhdaidien_url`, `trangthai`) VALUES
 (1, 'LÚa', 'Bao', '123', '/assets/uploads/1766336912_629-removebg-preview.png', 'Ngưng hoạt động'),
-(2, 'Cà chua', 'kg', '123', '/assets/uploads/1766337599_Bright_red_tomato_and_cross_section02.jpg', 'Hoạt động');
+(2, 'Cà chua', 'kg', '123', '/assets/uploads/1766337599_Bright_red_tomato_and_cross_section02.jpg', 'Hoạt động'),
+(3, 'Lúa ST-MTP', 'kg', '123', '/assets/uploads/1766679004_logo1.png', 'Hoạt động');
 
 -- --------------------------------------------------------
 
@@ -226,14 +275,15 @@ CREATE TABLE IF NOT EXISTS `nongtrai` (
   `anhdaidien_url` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `trangthai` enum('Hoạt động','Ngưng hoạt động','Bảo trì') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'Hoạt động',
   PRIMARY KEY (`IDNongtrai`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `nongtrai`
 --
 
 INSERT INTO `nongtrai` (`IDNongtrai`, `tennongtrai`, `diachi`, `mota`, `anhdaidien_url`, `trangthai`) VALUES
-(5, 'Nông trại VinaFarm', 'Xã Hàm Thuận, Lâm Đồng', 'Đây là nông trại VinaFarm\r\n', '/assets/uploads/1766303735_plant-field-farm-lawn-meadow-tea-1285572-pxhere.com.jpg', 'Hoạt động');
+(5, 'Nông trại VinaFarm', 'Xã Hàm Thuận, Lâm Đồng', 'Đây là nông trại VinaFarmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa            aaaaaaaaaaaaaaaaa\r\n', '/assets/uploads/1766303735_plant-field-farm-lawn-meadow-tea-1285572-pxhere.com.jpg', 'Hoạt động'),
+(7, 'ABC', 'Xã Hàm Thuận, Lâm Đồng', '123', '/assets/uploads/1766480496_640-gia-xe-rolls-royce-cullinan(1).png', 'Hoạt động');
 
 -- --------------------------------------------------------
 
@@ -254,7 +304,16 @@ CREATE TABLE IF NOT EXISTS `phancong` (
   KEY `FK_PC_NguoiDung` (`IDNguoidung`),
   KEY `FK_PC_KhuDat` (`IDKhudat`),
   KEY `FK_PC_MuaVu` (`IDMuavu`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `phancong`
+--
+
+INSERT INTO `phancong` (`IDPhanCong`, `IDNguoidung`, `IDKhudat`, `IDMuavu`, `NhiemVu`, `NgayPhanCong`, `TrangThai`) VALUES
+(3, 6, 2, NULL, '123', '2025-12-25', 'Chưa thực hiện'),
+(4, 3, 2, NULL, '12333', '2025-12-25', 'Chưa thực hiện'),
+(6, 3, NULL, 13, '333333333', '2025-12-25', 'Chưa thực hiện');
 
 -- --------------------------------------------------------
 
@@ -275,14 +334,24 @@ CREATE TABLE IF NOT EXISTS `phieunhapnongsan` (
   PRIMARY KEY (`IDPhieunhapns`),
   KEY `FK_PNNS_NongTrai` (`IDNongtrai`),
   KEY `FK_PNNS_NongSan` (`IDNongsan`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `phieunhapnongsan`
 --
 
 INSERT INTO `phieunhapnongsan` (`IDPhieunhapns`, `ngaynhap`, `IDNguoidung`, `IDNongtrai`, `IDNongsan`, `loai`, `soluong`, `ghichu`) VALUES
-(1, '2025-12-21', 1, 5, 1, '123', 123.00, 'Nhập kho thủ công. Vị trí: Kho 3');
+(2, '2025-12-23', 1, 7, 2, '123', 123.00, 'Nhập kho thủ công. Vị trí: 123'),
+(3, '2025-12-23', 1, 7, 2, 'Loại 1', 12233.00, 'Thu hoạch từ mùa vụ #7. 123'),
+(4, '2025-12-23', 1, 7, 2, 'Loại 1', 12233.00, 'Thu hoạch từ mùa vụ #7. 123'),
+(5, '2025-12-23', 1, 7, 2, '123', 123.00, 'Thu hoạch từ mùa vụ #8. 33'),
+(6, '2025-12-23', 1, 7, 2, '123', 123.00, 'Thu hoạch từ mùa vụ #8. 33'),
+(7, '2025-12-23', 1, 7, 2, 'Hàng xô', 666.00, 'Thu hoạch từ mùa vụ #9. 12'),
+(8, '2025-12-23', 1, 7, 2, 'Hàng xô', 666.00, 'Thu hoạch từ mùa vụ #9. 12'),
+(9, '2025-12-23', 1, 7, 2, '123', 123.00, 'Thu hoạch từ mùa vụ #10. 333'),
+(10, '2025-12-23', 1, 5, 2, '123', 123.00, 'Thu hoạch từ mùa vụ #5. 123'),
+(12, '2025-12-25', 1, 5, 2, 'Loại 2', 1233.00, 'Thu hoạch từ mùa vụ #12. 4'),
+(13, '2025-12-25', 1, 5, 2, '33', 122.00, 'Thu hoạch từ mùa vụ #12. 33');
 
 -- --------------------------------------------------------
 
@@ -337,14 +406,25 @@ CREATE TABLE IF NOT EXISTS `phieuthuhoach` (
   KEY `FK_PTH_NguoiDung` (`IDnguoidung`),
   KEY `FK_PTH_MuaVu` (`IDMuavu`),
   KEY `FK_PTH_NongSan` (`IDNongsan`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `phieuthuhoach`
 --
 
 INSERT INTO `phieuthuhoach` (`IDPhieuthuhoach`, `ngaythuhoach`, `IDnguoidung`, `IDMuavu`, `IDNongsan`, `soluong`, `loai`, `ghichu`) VALUES
-(3, '2025-12-21', 1, 4, 2, 111111.00, '111', '12222222');
+(4, '2025-12-23', 1, 6, 2, 1233.00, 'Loại 1', '123'),
+(5, '2025-12-23', 1, 7, 2, 12233.00, 'Loại 1', '123'),
+(6, '2025-12-23', 1, 7, 2, 12233.00, 'Loại 1', '123'),
+(7, '2025-12-23', 1, 8, 2, 123.00, '123', '33'),
+(8, '2025-12-23', 1, 8, 2, 123.00, '123', '33'),
+(9, '2025-12-23', 1, 9, 2, 666.00, 'Hàng xô', '12'),
+(10, '2025-12-23', 1, 9, 2, 666.00, 'Hàng xô', '12'),
+(11, '2025-12-23', 1, 10, 2, 123.00, '123', '333'),
+(12, '2025-12-23', 1, 5, 2, 123.00, '123', '123'),
+(13, '2025-12-25', 1, 12, 2, 123.00, 'Loại 2', '123'),
+(14, '2025-12-25', 1, 12, 2, 1233.00, 'Loại 2', '4'),
+(15, '2025-12-25', 1, 12, 2, 122.00, '33', '33');
 
 -- --------------------------------------------------------
 
@@ -370,14 +450,15 @@ CREATE TABLE IF NOT EXISTS `phieuxuatnongsan` (
   KEY `FK_PXNS_NguoiDung` (`IDNguoidung`),
   KEY `FK_PXNS_NongTrai` (`IDNongtrai`),
   KEY `FK_PXNS_NongSan` (`IDNongsan`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `phieuxuatnongsan`
 --
 
 INSERT INTO `phieuxuatnongsan` (`IDPhieuxuatns`, `ngayxuat`, `IDNguoidung`, `IDNongtrai`, `IDNongsan`, `loai`, `soluong`, `dongia`, `ghichu`, `tongtien`, `dathanhtoan`, `trangthaithanhtoan`) VALUES
-(11, '2025-12-21', 1, 5, 1, 'Loại 1', 123.00, 12333.00, 'Xuất bán cho Nguyễn Hoàng Lợi. 11', 1516959.00, 1516959.00, 'Đã thanh toán');
+(16, '2025-12-23', 1, 5, 2, '111', 1.00, 22222.00, 'Trả hàng đơn #4. 123', 22222.00, 22222.00, 'Đã thanh toán'),
+(17, '2025-12-23', 1, 5, 2, '111', 1.00, 20000.00, 'Trả hàng đơn #5. 2222', 20000.00, 20000.00, 'Đã thanh toán');
 
 -- --------------------------------------------------------
 
@@ -428,10 +509,9 @@ CREATE TABLE IF NOT EXISTS `taichinh` (
 --
 
 INSERT INTO `taichinh` (`IDPhieu`, `ngaylap`, `loaiphieu`, `phanloai`, `sotien`, `lydo`, `nguoi_lien_quan`, `IDNongtrai`, `IDNguoidung`, `created_at`) VALUES
-(2, '2025-12-21', 'Chi', 'Nhập vật tư', 2222, 'Chi tiền nhập vật tư.', '123', 5, 1, '2025-12-21 09:13:44'),
-(14, '2025-12-21', 'Chi', 'Nhập vật tư', 1221, 'Chi tiền nhập vật tư từ Đại lý thuốc sinh học', 'Đại lý thuốc sinh học', 5, 1, '2025-12-21 16:48:09'),
-(15, '2025-12-21', 'Chi', 'Nhập vật tư', 15129, 'Chi tiền nhập vật tư từ MTP-Entertainment', 'MTP-Entertainment', 5, 1, '2025-12-21 16:54:41'),
-(16, '2025-12-21', 'Thu', 'Bán nông sản', 1516959, 'Thu tiền bán nông sản (Xuất bán cho Nguyễn Hoàng Lợi. 11)', 'Nguyễn Hoàng Lợi', 5, 1, '2025-12-21 17:06:29');
+(24, '2025-12-23', 'Thu', 'Tiền cọc', 10000, 'Thu cọc của Nguyễn Hoàng Lợi', 'Nguyễn Hoàng Lợi', 5, 1, '2025-12-23 07:48:34'),
+(25, '2025-12-23', 'Thu', 'Bán nông sản', 12222, 'Thu nốt tiền đơn #4', 'Nguyễn Hoàng Lợi', 5, 1, '2025-12-23 07:48:53'),
+(26, '2025-12-23', 'Thu', 'Tiền cọc', 20000, 'Thu cọc của Nguyễn Hoàng Lợi', 'Nguyễn Hoàng Lợi', 5, 1, '2025-12-23 07:50:48');
 
 -- --------------------------------------------------------
 

@@ -60,14 +60,19 @@ function getVatTuInfo($id, $all) {
                     <button type="button" class="btn-mode" id="btn-card" onclick="switchView('card')"><i class="fa-solid fa-border-all"></i></button>
                     <button type="button" class="btn-mode active" id="btn-table" onclick="switchView('table')"><i class="fa-solid fa-list"></i></button>
                 </div>
-                 <div><button class="btn-add-new" onclick="openModal('modal-nhap')">
-                    <i class="fa-solid fa-arrow-down"></i> Nhập kho
-                </button>
-                <button class="btn-add-new" style="background-color: var(--warning); margin-left: 10px;" onclick="openModal('modal-xuat')">
-                    <i class="fa-solid fa-arrow-up"></i> Xuất kho
-                </button>
-            
-            </div>
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                    <input type="text" class="search-input" onkeyup="globalSearch(this)" placeholder="Tìm vật tư...">
+                </div>
+                 <div>
+                    <button class="btn-add-new" onclick="openModal('modal-nhap')">
+                        <i class="fa-solid fa-arrow-down"></i> Nhập kho
+                    </button>
+                    <button class="btn-add-new" style="background-color: var(--warning); margin-left: 10px;" onclick="openModal('modal-xuat')">
+                        <i class="fa-solid fa-arrow-up"></i> Xuất kho
+                    </button>
+                
+                </div>
             </div>
 
             <div class="cards" id="view-card" style="display: none;">
@@ -129,6 +134,10 @@ function getVatTuInfo($id, $all) {
              <div class="view-mode-group">
                 <button type="button" class="btn-mode" id="btn-card" onclick="switchView('card')"><i class="fa-solid fa-border-all"></i></button>
                 <button type="button" class="btn-mode active" id="btn-table" onclick="switchView('table')"><i class="fa-solid fa-list"></i></button>
+            </div>
+            <div class="search-wrapper" style="margin-left:auto; margin-right:15px;">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" class="search-input" onkeyup="globalSearch(this)" placeholder="Tìm vật tư...">
             </div>
              <button class="btn-add-new" onclick="openModal('modal-add-vattu')">
                 <i class="fa-solid fa-plus"></i> Thêm loại mới

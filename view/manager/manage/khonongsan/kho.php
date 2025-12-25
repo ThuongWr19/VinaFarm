@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/../../../../app/daos/Kho_NongSan_dao.php';
 require_once __DIR__ . '/../../../../app/daos/NongSan_dao.php'; 
+// --- MỚI: Import DAO Đơn đặt hàng ---
+require_once __DIR__ . '/../../../../app/daos/DonDatHang_dao.php'; 
 
 $currentFarmID = $_SESSION["currentFarmID"] ?? null;
 $tab = $_GET['tab'] ?? 'kho';
@@ -22,10 +24,15 @@ if ($currentFarmID) {
     .farm-table tbody td { padding: 12px 15px; border-bottom: 1px solid #eee; vertical-align: middle; color: var(--sub); }
     .farm-table tbody tr:hover { background-color: #fafafa; }
     
-    .tab { overflow: hidden; border-bottom: 2px solid #eee; margin-bottom: 20px; display: flex; gap: 10px; }
+    .tab { overflow: hidden; border-bottom: 2px solid #eee; margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
     .tab button { background-color: inherit; float: left; border: none; outline: none; cursor: pointer; padding: 10px 15px; transition: 0.3s; font-size: 16px; color: #666; font-weight: 500; border-bottom: 3px solid transparent; }
     .tab button:hover { color: var(--main); }
     .tab button.active { color: var(--main); border-bottom: 3px solid var(--main); }
+    
+    .badge-status { padding: 4px 8px; border-radius: 12px; font-size: 0.85rem; font-weight: 500; }
+    .status-wait { background: #fff3cd; color: #856404; }
+    .status-done { background: #d4edda; color: #155724; }
+    .status-cancel { background: #f8d7da; color: #721c24; }
 </style>
 
 <div id="manage-area-page">
@@ -35,11 +42,14 @@ if ($currentFarmID) {
         <button class="tablinks <?php echo ($tab === 'kho') ? 'active' : ''; ?>" onclick="location.href='?tab=kho'">
             <i class="fa-solid fa-warehouse"></i> Kho & Tiêu Thụ
         </button>
+        <button class="tablinks <?php echo ($tab === 'dathang') ? 'active' : ''; ?>" onclick="location.href='?tab=dathang'">
+            <i class="fa-solid fa-clipboard-list"></i> Đơn Đặt Hàng
+        </button>
         <button class="tablinks <?php echo ($tab === 'danhmuc') ? 'active' : ''; ?>" onclick="location.href='?tab=danhmuc'">
             <i class="fa-solid fa-seedling"></i> Danh Mục Nông Sản
         </button>
         <button class="tablinks <?php echo ($tab === 'lichsuxuat') ? 'active' : ''; ?>" onclick="location.href='?tab=lichsuxuat'">
-            <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử Xuất hàng
+            <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử Xuất
         </button>
         <button class="tablinks <?php echo ($tab === 'lichsunhap') ? 'active' : ''; ?>" onclick="location.href='?tab=lichsunhap'">
             <i class="fa-solid fa-file-import"></i> Lịch sử Nhập
@@ -55,7 +65,10 @@ if ($currentFarmID) {
                     <button type="button" class="btn-mode active" id="btn-table" onclick="switchView('table')"><i class="fa-solid fa-list"></i></button>
                 </div>
             </div>
-            
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" class="search-input" onkeyup="globalSearch(this)" placeholder="Tìm nông sản...">
+            </div>
             <?php if ($currentFarmID): ?>
             <button class="btn-add-new" onclick="openModal('modal-import-nongsan')">
                 <i class="fa-solid fa-download"></i> Nhập Kho
@@ -130,12 +143,115 @@ if ($currentFarmID) {
             </div>
         <?php endif; ?>
 
+    <?php elseif ($tab === 'dathang'): 
+        $orders = DonDatHangDao::getAllByFarm($pdo, $currentFarmID);
+    ?>
+        <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center;">
+             <h3 style="color: var(--main); margin: 0;">Quản Lý Đặt Hàng (Pre-order)</h3>
+             
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" class="search-input" onkeyup="globalSearch(this)" placeholder="Tìm nông sản...">
+            </div>
+             
+             <button class="btn-add-new" onclick="openModal('modal-create-preorder')">
+                <i class="fa-solid fa-plus"></i> Tạo Đơn Mới
+            </button>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="farm-table">
+                <thead>
+                    <tr>
+                        <th>Ngày đặt</th>
+                        <th>Khách hàng</th>
+                        <th>Nông sản</th>
+                        <th>Số lượng</th>
+                        <th>Đơn giá</th>
+                        <th>Đã cọc</th>
+                        <th>Ngày giao (DK)</th>
+                        <th>Trạng thái</th>
+                        <th style="text-align:center;">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if(!empty($orders)): foreach ($orders as $order): 
+                        $tongTien = $order->SoLuong * $order->DonGia;
+                        $conThieu = $tongTien - $order->DaCoc;
+                    ?>
+                    <tr>
+                        <td><?= date('d/m/Y', strtotime($order->NgayDat)) ?></td>
+                        <td>
+                            <b><?= e($order->NguoiMua) ?></b><br>
+                            <small><?= e($order->GhiChu) ?></small>
+                        </td>
+                        <td><?= e($order->tennongsan) ?> <br> <small>(<?= $order->Loai ?>)</small></td>
+                        <td><?= number_format($order->SoLuong) ?> <?= $order->donvitinh ?></td>
+                        <td><?= number_format($order->DonGia) ?></td>
+                        <td style="color:var(--main)"><?= number_format($order->DaCoc) ?></td>
+                        <td><?= $order->NgayGiaoDuKien ? date('d/m/Y', strtotime($order->NgayGiaoDuKien)) : '-' ?></td>
+                        <td>
+                            <?php 
+                                $statusClass = 'status-wait';
+                                if($order->TrangThai == 'Đã giao') $statusClass = 'status-done';
+                                if($order->TrangThai == 'Đã hủy') $statusClass = 'status-cancel';
+                            ?>
+                            <span class="badge-status <?= $statusClass ?>"><?= $order->TrangThai ?></span>
+                        </td>
+                        <td style="text-align:center; white-space:nowrap;">
+                            <?php if($order->TrangThai == 'Chờ giao'): ?>
+                                <form method="POST" action="" style="display:inline-block;"
+                                    onsubmit="showGlobalConfirm(event, 'XÁC NHẬN TRẢ HÀNG?\n\n- Khách: <?= e($order->NguoiMua) ?>\n- SL: <?= number_format($order->SoLuong) ?> <?= $order->donvitinh ?>\n- Tổng tiền: <?= number_format($tongTien) ?> đ\n- Đã cọc: <?= number_format($order->DaCoc) ?> đ\n\n-> Cần thu thêm: <?= number_format($conThieu) ?> đ\n\nHệ thống sẽ TRỪ KHO và tạo phiếu xuất ngay lập tức.')">
+                                    <input type="hidden" name="action" value="fulfill_preorder">
+                                    <input type="hidden" name="id_donhang" value="<?= $order->IDDonHang ?>">
+                                    <button type="submit" class="button btn-edit" title="Trả hàng (Xuất kho)" style="background:#28a745; border:none;">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                </form>
+
+                                <button class="button btn-edit" onclick="openEditPreorder(
+                                    '<?= $order->IDDonHang ?>', 
+                                    '<?= $order->IDNongsan ?>', 
+                                    '<?= e($order->Loai) ?>', 
+                                    '<?= e($order->NguoiMua) ?>', 
+                                    '<?= $order->SoLuong ?>', 
+                                    '<?= $order->DonGia ?>', 
+                                    '<?= $order->DaCoc ?>', 
+                                    '<?= $order->NgayGiaoDuKien ?>', 
+                                    '<?= e($order->GhiChu) ?>'
+                                )" title="Sửa đơn">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+
+                                <form method="POST" action="" style="display:inline-block;"
+                                    onsubmit="showGlobalConfirm(event, 'Bạn có chắc muốn xóa đơn hàng của <?= e($order->NguoiMua) ?> không?\n\nLưu ý: Nếu đã thu tiền cọc, bạn cần xử lý hoàn tiền thủ công trong mục Tài chính.')">
+                                    <input type="hidden" name="action" value="delete_preorder">
+                                    <input type="hidden" name="id" value="<?= $order->IDDonHang ?>">
+                                    <button type="submit" class="button btn-delete" title="Xóa đơn">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <span style="color:#aaa;"><i class="fa-solid fa-lock"></i> Đã khóa</span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <?php endforeach; else: ?>
+                        <tr><td colspan="9" style="text-align:center; padding:20px;">Chưa có đơn đặt hàng nào.</td></tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+
     <?php elseif ($tab === 'danhmuc'): ?>
         <div class="toolbar" style="display:flex; justify-content:space-between; align-items:center;">
             <div style="display: flex; align-items: center;">
                 <h3 style="color: var(--main); margin: 0; margin-right: 20px;">Định Nghĩa Loại Nông Sản</h3>
             </div>
-            
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" class="search-input" onkeyup="globalSearch(this)" placeholder="Tìm nông sản...">
+            </div>
             <button class="btn-add-new" onclick="openModal('modal-add-nongsan')">
                 <i class="fa-solid fa-plus"></i> Thêm nông sản mới
             </button>
@@ -155,7 +271,6 @@ if ($currentFarmID) {
                 <tbody>
                     <?php foreach ($allNongSan as $ns): 
                         $img = !empty($ns->anhDaiDien_URL) ? BASE_PATH. '/public' . $ns->anhDaiDien_URL :  BASE_PATH. '/public/assets/logo.png';
-                        // SỬA LỖI: Sử dụng IDNongsan thay vì IDNongSan
                         $nsID = $ns->IDNongsan ?? $ns->idNongSan ?? $ns->idnongsan ?? 0;
                     ?>
                     <tr>
@@ -203,14 +318,14 @@ if ($currentFarmID) {
                 <?php if(!empty($lichSuXuat)): foreach ($lichSuXuat as $phieu): ?>
                 <tr>
                     <td><?= date('d/m/Y', strtotime($phieu->ngayxuat)) ?></td>
-                    <td><b><?= htmlspecialchars($phieu->tennongsan) ?></b></td>
-                    <td><?= htmlspecialchars($phieu->loai ?? '-') ?></td>
+                    <td><b><?= e($phieu->tennongsan) ?></b></td>
+                    <td><?= e($phieu->loai ?? '-') ?></td>
                     <td><?= number_format($phieu->soluong, 1) ?> <?= $phieu->donvitinh ?></td>
                     <td><?= number_format($phieu->dongia) ?> đ</td>
                     <td style="color:green; font-weight:bold"><?= number_format($phieu->tongtien) ?> đ</td>
-                    <td><?= htmlspecialchars($phieu->ghichu) ?></td>
+                    <td><?= e($phieu->ghichu) ?></td>
                     <td>
-                        <span class="status-badge" style="background: <?= $phieu->trangthaithanhtoan == 'Đã thanh toán' ? '#e6f7ed' : '#fff3cd' ?>; color: <?= $phieu->trangthaithanhtoan == 'Đã thanh toán' ? '#00b894' : '#856404' ?>">
+                        <span class="status-badge" style="color: <?= $phieu->trangthaithanhtoan == 'Đã thanh toán' ? '#e6f7ed' : '#fff3cd' ?>; color: <?= $phieu->trangthaithanhtoan == 'Đã thanh toán' ? '#00b894' : '#856404' ?>">
                             <?= $phieu->trangthaithanhtoan ?>
                         </span>
                     </td>
@@ -220,7 +335,7 @@ if ($currentFarmID) {
                             
                             <input type="hidden" name="action" value="delete_phieuxuat">
                             <input type="hidden" name="id" value="<?= $phieu->IDPhieuxuatns ?>">
-                            <button type="submit" class="btn-delete" title="Xóa phiếu & Hoàn kho">
+                            <button type="submit" class="button btn-delete" title="Xóa phiếu & Hoàn kho">
                                 <i class="fas fa-trash"></i> Xóa
                             </button>
                         </form>
@@ -251,17 +366,17 @@ if ($currentFarmID) {
                 <?php if(!empty($lichSuNhap)): foreach ($lichSuNhap as $p): ?>
                 <tr>
                     <td><?= date('d/m/Y', strtotime($p->ngaynhap)) ?></td>
-                    <td><b><?= htmlspecialchars($p->tennongsan) ?></b></td>
-                    <td><span class="status-badge active"><?= htmlspecialchars($p->loai) ?></span></td>
+                    <td><b><?= e($p->tennongsan) ?></b></td>
+                    <td><span class="status-badge active"><?= e($p->loai) ?></span></td>
                     <td style="color:green; font-weight:bold">+ <?= number_format($p->soluong, 1) ?> <?= $p->donvitinh ?></td>
-                    <td><?= htmlspecialchars($p->ghichu) ?></td>
+                    <td><?= e($p->ghichu) ?></td>
                     <td style="text-align:center;">
                         <form method="POST" action="" 
                             onsubmit="showGlobalConfirm(event, 'CẢNH BÁO: Hoàn tác nhập kho?\n\n- Kho sẽ bị TRỪ <?= number_format($p->soluong, 1) ?> <?= $p->donvitinh ?>.\n\nChỉ thực hiện được nếu số lượng tồn kho còn đủ.')">
 
                             <input type="hidden" name="action" value="delete_phieunhap">
                             <input type="hidden" name="id" value="<?= $p->IDPhieunhapns ?>">
-                            <button type="submit" class="btn-delete" title="Hoàn tác / Xóa phiếu">
+                            <button type="submit" class="button btn-delete" title="Hoàn tác / Xóa phiếu">
                                 <i class="fas fa-trash"></i> Xóa
                             </button>
                         </form>
@@ -313,6 +428,63 @@ if ($currentFarmID) {
                     <div class="form-actions-btn">
                         <button type="button" class="btn-cancel" onclick="closeModal('modal-import-nongsan')">Hủy</button>
                         <button type="submit" class="btn-submit">Nhập Kho</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-create-preorder" class="overlay-css">
+        <div class="popup">
+            <div class="popup-header"><h3>Tạo Đơn Đặt Hàng (Pre-order)</h3><span class="close" onclick="closeModal('modal-create-preorder')">&times;</span></div>
+            <div class="popup-content">
+                <form method="POST">
+                    <input type="hidden" name="action" value="create_preorder">
+                    
+                    <label>Chọn Nông Sản</label>
+                    <select name="id_nongsan" required>
+                        <option value="">-- Chọn sản phẩm --</option>
+                        <?php foreach ($allNongSan as $p): 
+                             $pID = $p->IDNongsan ?? $p->idNongSan ?? $p->idnongsan ?? 0;
+                        ?>
+                            <option value="<?= $pID ?>"><?= e($p->tenNongSan) ?> (ĐVT: <?= $p->donViTinh ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+
+                    <div style="display:flex; gap:10px;">
+                        <div style="flex:1;">
+                            <label>Loại / Quy cách</label>
+                            <input type="text" name="loai" required placeholder="VD: Loại 1, Xuất khẩu...">
+                        </div>
+                        <div style="flex:1;">
+                            <label>Số lượng đặt</label>
+                            <input type="number" name="so_luong" min="0.1" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px;">
+                        <div style="flex:1;">
+                            <label>Đơn giá (VNĐ)</label>
+                            <input type="number" name="don_gia" min="0" required placeholder="VD: 50000">
+                        </div>
+                        <div style="flex:1;">
+                            <label>Tiền cọc (VNĐ)</label>
+                            <input type="number" name="tien_coc" min="0" value="0">
+                        </div>
+                    </div>
+
+                    <label>Khách hàng</label>
+                    <input type="text" name="nguoi_mua" required placeholder="Tên khách hàng / Công ty...">
+                    
+                    <label>Ngày giao dự kiến</label>
+                    <input type="date" name="ngay_giao_du_kien">
+                    
+                    <label>Ghi chú</label>
+                    <textarea name="ghi_chu" rows="2" placeholder="Yêu cầu đặc biệt..."></textarea>
+
+                    <div class="form-actions-btn">
+                        <button type="button" class="btn-cancel" onclick="closeModal('modal-create-preorder')">Hủy</button>
+                        <button type="submit" class="btn-submit">Tạo Đơn</button>
                     </div>
                 </form>
             </div>
@@ -438,6 +610,64 @@ if ($currentFarmID) {
     </div>
 </div>
 
+<div id="modal-edit-preorder" class="overlay-css">
+        <div class="popup">
+            <div class="popup-header"><h3>Cập Nhật Đơn Hàng</h3><span class="close" onclick="closeModal('modal-edit-preorder')">&times;</span></div>
+            <div class="popup-content">
+                <form method="POST">
+                    <input type="hidden" name="action" value="edit_preorder">
+                    <input type="hidden" name="id_donhang" id="edit-po-id">
+                    
+                    <label>Chọn Nông Sản</label>
+                    <select name="id_nongsan" id="edit-po-nongsan" required>
+                        <option value="">-- Chọn sản phẩm --</option>
+                        <?php foreach ($allNongSan as $p): 
+                             $pID = $p->IDNongsan ?? $p->idNongSan ?? $p->idnongsan ?? 0;
+                        ?>
+                            <option value="<?= $pID ?>"><?= e($p->tenNongSan) ?> (ĐVT: <?= $p->donViTinh ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+
+                    <div style="display:flex; gap:10px;">
+                        <div style="flex:1;">
+                            <label>Loại / Quy cách</label>
+                            <input type="text" name="loai" id="edit-po-loai" required>
+                        </div>
+                        <div style="flex:1;">
+                            <label>Số lượng đặt</label>
+                            <input type="number" name="so_luong" id="edit-po-soluong" min="0.1" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px;">
+                        <div style="flex:1;">
+                            <label>Đơn giá (VNĐ)</label>
+                            <input type="number" name="don_gia" id="edit-po-dongia" min="0" required>
+                        </div>
+                        <div style="flex:1;">
+                            <label>Tiền cọc (VNĐ)</label>
+                            <input type="number" name="tien_coc" id="edit-po-tiencoc" min="0">
+                        </div>
+                    </div>
+
+                    <label>Khách hàng</label>
+                    <input type="text" name="nguoi_mua" id="edit-po-khach" required>
+                    
+                    <label>Ngày giao dự kiến</label>
+                    <input type="date" name="ngay_giao_du_kien" id="edit-po-ngaygiao">
+                    
+                    <label>Ghi chú</label>
+                    <textarea name="ghi_chu" id="edit-po-ghichu" rows="2"></textarea>
+
+                    <div class="form-actions-btn">
+                        <button type="button" class="btn-cancel" onclick="closeModal('modal-edit-preorder')">Hủy</button>
+                        <button type="submit" class="btn-submit">Cập nhật</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 <script>
     function switchView(mode) {
         const cardView = document.getElementById('view-card');
@@ -501,9 +731,6 @@ if ($currentFarmID) {
             depositInput.value = total;
         }
     }
-</script>
-
-<script>
     // Biến lưu trữ form đang cần submit
     let formToSubmit = null;
 
@@ -522,13 +749,24 @@ if ($currentFarmID) {
     // Hàm gọi khi nhấn "Đồng ý" trong modal
     function submitGlobalForm() {
         if (formToSubmit) {
-            formToSubmit.submit(); // Submit form gốc
+            formToSubmit.submit();
         }
     }
-
-    // Hàm đóng modal
     function closeGlobalConfirm() {
         document.getElementById('modal-global-confirm').classList.remove('show');
         formToSubmit = null;
+    }
+
+    function openEditPreorder(id, idNongSan, loai, khach, soluong, dongia, coc, ngaygiao, ghichu) {
+        document.getElementById('edit-po-id').value = id;
+        document.getElementById('edit-po-nongsan').value = idNongSan;
+        document.getElementById('edit-po-loai').value = loai;
+        document.getElementById('edit-po-khach').value = khach;
+        document.getElementById('edit-po-soluong').value = soluong;
+        document.getElementById('edit-po-dongia').value = dongia;
+        document.getElementById('edit-po-tiencoc').value = coc;
+        document.getElementById('edit-po-ngaygiao').value = ngaygiao;
+        document.getElementById('edit-po-ghichu').value = ghichu;
+        openModal('modal-edit-preorder');
     }
 </script>

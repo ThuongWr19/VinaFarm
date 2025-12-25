@@ -89,7 +89,10 @@ class KhoController {
       elseif ($action == "delete_phieuxuat") {
           $idPhieu = $_POST["id"];
 
-          // Lấy thông tin phiếu
+          // Import DAO Đơn đặt hàng
+          require_once __DIR__ . '/../daos/DonDatHang_dao.php';
+
+          // Lấy thông tin phiếu xuất
           $stmt = $this->pdo->prepare("SELECT * FROM phieuxuatnongsan WHERE IDPhieuxuatns = ?");
           $stmt->execute([$idPhieu]);
           $phieu = $stmt->fetch(PDO::FETCH_OBJ);
@@ -98,7 +101,7 @@ class KhoController {
               try {
                   $this->pdo->beginTransaction();
 
-                  // 1. Cộng lại kho (Nếu có thông tin loại)
+                  // 1. Cộng lại kho (Hoàn kho)
                   if (!empty($phieu->loai)) {
                       $kho = Kho_NongSanDao::getById($this->pdo, $currentFarmID, $phieu->IDNongsan, $phieu->loai);
                       if ($kho) {
@@ -107,16 +110,28 @@ class KhoController {
                       }
                   }
 
-                  // 2. Xóa phiếu xuất
+                  // 2. Xử lý Đơn đặt hàng liên quan (Logic Mới)
+                  // Kiểm tra ghi chú có chứa "Trả hàng đơn #ID" không
+                  if (preg_match('/Trả hàng đơn #(\d+)/', $phieu->ghichu, $matches)) {
+                      $idDonHangGoc = $matches[1];
+                      $donHang = DonDatHangDao::getById($this->pdo, $idDonHangGoc);
+                      
+                      // Nếu đơn hàng tồn tại và đang ở trạng thái 'Đã giao' -> Xóa luôn
+                      if ($donHang && $donHang->TrangThai == 'Đã giao') {
+                          DonDatHangDao::delete($this->pdo, $idDonHangGoc);
+                      }
+                  }
+
+                  // 3. Xóa phiếu xuất
                   $this->pdo->prepare("DELETE FROM phieuxuatnongsan WHERE IDPhieuxuatns = ?")->execute([$idPhieu]);
 
-                  // 3. Xóa doanh thu bên Tài chính (Nếu đã thanh toán)
+                  // 4. Xóa doanh thu bên Tài chính (Nếu đã thanh toán)
                   if ($phieu->dathanhtoan > 0) {
                       TaiChinhDao::deleteByAttributes($this->pdo, $currentFarmID, $phieu->dathanhtoan, $phieu->ngayxuat, "Thu tiền bán nông sản");
                   }
 
                   $this->pdo->commit();
-                  set_flash_message("success", "Đã xóa phiếu, hoàn kho và hủy doanh thu!");
+                  set_flash_message("success", "Đã xóa phiếu xuất, hoàn kho và xóa đơn đặt hàng tương ứng!");
               } catch (Exception $e) {
                   $this->pdo->rollBack();
                   set_flash_message("error", "Lỗi: " . $e->getMessage());
@@ -164,7 +179,6 @@ class KhoController {
           redirect('/manager/kho?tab=kho');
       }
 
-      // --- MỚI: XÓA PHIẾU NHẬP (HOÀN TÁC) ---
       elseif ($action == "delete_phieunhap") {
           $idPhieu = $_POST["id"];
           
@@ -237,6 +251,137 @@ class KhoController {
             }
         }
         redirect('/manager/kho?tab=danhmuc');
+      }
+
+      elseif ($action == "create_preorder") {
+          if (!$currentFarmID) redirect('/manager/kho');
+          require_once __DIR__ . '/../daos/DonDatHang_dao.php'; // Import DAO
+
+          $idNongSan = $_POST["id_nongsan"];
+          $loai = $_POST["loai"];
+          $nguoiMua = $_POST["nguoi_mua"];
+          $soLuong = (float)$_POST["so_luong"];
+          $donGia = (float)$_POST["don_gia"];
+          $tienCoc = (float)$_POST["tien_coc"];
+          $ngayGiao = $_POST["ngay_giao_du_kien"];
+          $ghiChu = $_POST["ghi_chu"];
+          $ngayDat = date('Y-m-d');
+
+          try {
+              $this->pdo->beginTransaction();
+              DonDatHangDao::create($this->pdo, [
+                  'idnongtrai' => $currentFarmID, 'idnongsan' => $idNongSan, 'loai' => $loai,
+                  'nguoimua' => $nguoiMua, 'soluong' => $soLuong, 'dongia' => $donGia,
+                  'dacoc' => $tienCoc, 'ngaydat' => $ngayDat, 'ngaygiao' => $ngayGiao, 'ghichu' => $ghiChu
+              ]);
+              if ($tienCoc > 0) {
+                  TaiChinhDao::create($this->pdo, $ngayDat, 'Thu', 'Tiền cọc', $tienCoc, "Thu cọc của $nguoiMua", $nguoiMua, $currentFarmID, $userId);
+              }
+              $this->pdo->commit();
+              set_flash_message("success", "Đã tạo đơn đặt hàng!");
+          } catch (Exception $e) {
+              $this->pdo->rollBack();
+              set_flash_message("error", "Lỗi: " . $e->getMessage());
+          }
+          redirect('/manager/kho?tab=dathang');
+      }
+
+      elseif ($action == "fulfill_preorder") {
+          $idDonHang = $_POST["id_donhang"];
+          require_once __DIR__ . '/../daos/DonDatHang_dao.php';
+          $donHang = DonDatHangDao::getById($this->pdo, $idDonHang);
+
+          if ($donHang && $donHang->IDNongtrai == $currentFarmID && $donHang->TrangThai == 'Chờ giao') {
+              $khoNS = Kho_NongSanDao::getById($this->pdo, $currentFarmID, $donHang->IDNongsan, $donHang->Loai);
+              
+              // Kiểm tra tồn kho trước khi trả hàng
+              if (!$khoNS || $khoNS->SoLuongTon < $donHang->SoLuong) {
+                  set_flash_message("error", "Kho không đủ hàng (Cần: $donHang->SoLuong, Có: " . ($khoNS->SoLuongTon ?? 0) . ")");
+              } else {
+                  try {
+                      $this->pdo->beginTransaction();
+                      
+                      // 1. Trừ kho
+                      $newQty = $khoNS->SoLuongTon - $donHang->SoLuong;
+                      Kho_NongSanDao::updateKho($this->pdo, $currentFarmID, $donHang->IDNongsan, $donHang->Loai, $newQty);
+
+                      // 2. Tạo phiếu xuất kho
+                      $tongTien = $donHang->SoLuong * $donHang->DonGia;
+                      $stmtXK = $this->pdo->prepare("INSERT INTO phieuxuatnongsan (ngayxuat, idnguoidung, idnongtrai, idnongsan, loai, soluong, dongia, ghichu, tongtien, dathanhtoan, trangthaithanhtoan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                      $stmtXK->execute([date('Y-m-d'), $userId, $currentFarmID, $donHang->IDNongsan, $donHang->Loai, $donHang->SoLuong, $donHang->DonGia, "Trả hàng đơn #$idDonHang. " . $donHang->GhiChu, $tongTien, $tongTien, 'Đã thanh toán']);
+
+                      // 3. Thu nốt tiền (nếu còn thiếu)
+                      $conThieu = $tongTien - $donHang->DaCoc;
+                      if ($conThieu > 0) {
+                          TaiChinhDao::create($this->pdo, date('Y-m-d'), 'Thu', 'Bán nông sản', $conThieu, "Thu nốt tiền đơn #$idDonHang", $donHang->NguoiMua, $currentFarmID, $userId);
+                      }
+
+                      // 4. Cập nhật trạng thái
+                      DonDatHangDao::updateStatus($this->pdo, $idDonHang, 'Đã giao');
+                      
+                      $this->pdo->commit();
+                      set_flash_message("success", "Đã xuất kho và hoàn tất đơn hàng!");
+                  } catch (Exception $e) {
+                      $this->pdo->rollBack();
+                      set_flash_message("error", "Lỗi: " . $e->getMessage());
+                  }
+              }
+          }
+          redirect('/manager/kho?tab=dathang');
+      }
+      elseif ($action == "edit_preorder") {
+          $idDonHang = $_POST["id_donhang"];
+          require_once __DIR__ . '/../daos/DonDatHang_dao.php';
+          
+          // Kiểm tra quyền sở hữu
+          $donHang = DonDatHangDao::getById($this->pdo, $idDonHang);
+          if ($donHang && $donHang->IDNongtrai == $currentFarmID) {
+              if ($donHang->TrangThai == 'Đã giao') {
+                  set_flash_message("error", "Không thể sửa đơn hàng đã giao hoàn tất!");
+              } else {
+                  $data = [
+                      'idnongsan' => $_POST["id_nongsan"],
+                      'loai' => $_POST["loai"],
+                      'nguoimua' => $_POST["nguoi_mua"],
+                      'soluong' => (float)$_POST["so_luong"],
+                      'dongia' => (float)$_POST["don_gia"],
+                      'dacoc' => (float)$_POST["tien_coc"],
+                      'ngaygiao' => $_POST["ngay_giao_du_kien"],
+                      'ghichu' => $_POST["ghi_chu"]
+                  ];
+                  
+                  try {
+                      DonDatHangDao::update($this->pdo, $idDonHang, $data);
+                      set_flash_message("success", "Đã cập nhật thông tin đơn hàng!");
+                  } catch (Exception $e) {
+                      set_flash_message("error", "Lỗi: " . $e->getMessage());
+                  }
+              }
+          }
+          redirect('/manager/kho?tab=dathang');
+      }
+
+      // --- MỚI: XÓA ĐƠN ĐẶT HÀNG ---
+      elseif ($action == "delete_preorder") {
+          $idDonHang = $_POST["id"];
+          require_once __DIR__ . '/../daos/DonDatHang_dao.php';
+
+          $donHang = DonDatHangDao::getById($this->pdo, $idDonHang);
+          if ($donHang && $donHang->IDNongtrai == $currentFarmID) {
+              if ($donHang->TrangThai == 'Đã giao') {
+                  set_flash_message("error", "Không thể xóa đơn hàng đã giao (liên quan đến lịch sử xuất kho).");
+              } else {
+                  try {
+                      DonDatHangDao::delete($this->pdo, $idDonHang);
+                      // Lưu ý: Nếu muốn xóa cả dòng tiền 'Thu cọc' trong bảng taichinh thì cần xử lý thêm ở đây.
+                      // Hiện tại chỉ xóa đơn để giữ an toàn dữ liệu tài chính.
+                      set_flash_message("success", "Đã xóa đơn đặt hàng!");
+                  } catch (Exception $e) {
+                      set_flash_message("error", "Lỗi: " . $e->getMessage());
+                  }
+              }
+          }
+          redirect('/manager/kho?tab=dathang');
       }
     }
   }
