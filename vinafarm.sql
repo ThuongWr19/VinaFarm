@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Dec 25, 2025 at 08:24 PM
+-- Generation Time: Dec 26, 2025 at 07:53 AM
 -- Server version: 9.1.0
 -- PHP Version: 8.3.14
 
@@ -78,7 +78,9 @@ INSERT INTO `kho_nongsan` (`IDNongtrai`, `IDNongsan`, `Loai`, `SoLuongTon`, `mot
 (5, 2, '111', 111109.00, 'Kho thu hoạch', '2025-12-23 07:51:04'),
 (5, 2, '123', 123.00, 'Kho thu hoạch', '2025-12-23 14:55:40'),
 (5, 2, '33', 122.00, 'Kho thu hoạch', '2025-12-25 20:13:57'),
+(5, 2, '4', 123.00, 'Kho thu hoạch', '2025-12-26 07:50:11'),
 (5, 2, 'Loại 2', 1233.00, 'Kho thu hoạch', '2025-12-25 20:14:20'),
+(5, 3, 'Hàng xô', 55555.00, 'Kho thu hoạch', '2025-12-26 07:49:20'),
 (7, 2, '123', 492.00, 'Kho thu hoạch', '2025-12-23 10:10:12'),
 (7, 2, 'Hàng xô', 1332.00, 'Kho thu hoạch', '2025-12-23 10:09:03'),
 (7, 2, 'Loại 1', 25699.00, 'Kho thu hoạch', '2025-12-23 10:03:51');
@@ -133,7 +135,7 @@ CREATE TABLE IF NOT EXISTS `khudat` (
 --
 
 INSERT INTO `khudat` (`IDKhudat`, `tenkhudat`, `dientich`, `loaikhudat`, `trangthai`, `vitri`, `dacdiemdat`, `IDNongtrai`) VALUES
-(2, 'Khu B1 - Cánh đồng', 22.00, 'Nhà kính', 'Đang canh tác', 'Khu trung tâm, gần cổng chính', 'Giá thể xơ dừa đã qua xử lý', 5),
+(2, 'Khu B1 - Cánh đồng', 22.00, 'Nhà kính', 'Sẵn sàng', 'Khu trung tâm, gần cổng chính', 'Giá thể xơ dừa đã qua xử lý', 5),
 (3, '123', 123.00, 'Nhà lưới', 'Sẵn sàng', '123', '123', 7);
 
 -- --------------------------------------------------------
@@ -168,11 +170,9 @@ INSERT INTO `muavu` (`IDMuavu`, `tenmuavu`, `ngaybatdau`, `ngaydukien_thuhoach`,
 (7, '12333333', '2025-12-30', '2026-01-01', 'Đã thu hoạch', 123.00, 24466.00, 3, 2),
 (8, '123', '2026-01-02', '2026-02-05', 'Đã thu hoạch', 123.00, 246.00, 3, 2),
 (9, '444', '2025-12-26', '2025-12-29', 'Đã thu hoạch', 44.00, 1332.00, 3, 2),
-(10, '12333', '2025-12-25', '2025-12-27', 'Đã thu hoạch', 123.00, 123.00, 3, 2),
-(11, '123', '2025-12-17', '2025-12-23', 'Đã thu hoạch', 123.00, 0.00, 2, 2),
-(12, '12', '2026-01-02', '2025-12-25', 'Đang trồng', 123.00, 1478.00, 2, 2),
-(13, '133', '2026-01-01', '2026-01-09', 'Đã hủy', 123.00, 0.00, 2, 2),
-(14, 'Vụ Nấm rơm T10/2025', '2025-12-17', '2025-12-24', 'Đang trồng', 123.00, 0.00, 2, 3);
+(10, '12333', '2025-12-25', '2025-12-27', 'Đã hủy', 123.00, 123.00, 3, 2),
+(11, '123', '2025-12-17', '2025-12-23', 'Đã thu hoạch', 123.00, 123.00, 2, 2),
+(13, '133', '2026-01-01', '2026-01-09', 'Đã hủy', 123.00, 0.00, 2, 2);
 
 -- --------------------------------------------------------
 
@@ -203,7 +203,7 @@ INSERT INTO `nguoidung` (`IDNguoidung`, `Tendangnhap`, `Matkhau`, `hoten`, `sodi
 (1, 'chu', '$2y$10$5Z9gkm1YGqY1ATguowuWPOqv4VdqZbuSX0ARepgvLsqK1.QHCjY5q', 'Nguyễn Văn Thưởng', '123', 'admin@gmail.com', 'user', 'Hoạt động'),
 (2, 'nv1', '$2y$10$Z7Apy6fQY1nr7eotTihRxubAxKy98bZA.hqFC4wBAATD9UCuLd.oG', 'nhanvien1', NULL, NULL, 'user', 'Bị khóa'),
 (3, 'kho', '$2y$10$.KWMcbH1PqEUiSwlnPn3ouM3cIvHXUIu4EU.hDwS5CBufyOrJRYdK', 'kho', NULL, NULL, 'user', 'Hoạt động'),
-(4, 'kythuat', '$2y$10$k6xbgYG7nBHxUgWjlJFCZO3a4tFAhUbaHMYxAzPjVwy.I4pXm1XgW', 'Kỹ thuật', '12333333333333', NULL, 'user', 'Hoạt động'),
+(4, 'kythuat', '$2y$10$k6xbgYG7nBHxUgWjlJFCZO3a4tFAhUbaHMYxAzPjVwy.I4pXm1XgW', 'Kỹ thuật', '12333333333333', NULL, 'user', 'Bị khóa'),
 (5, 'admin', '$2y$10$gOSzsgeU06NmS74olDwdFOchOKbM9VhgedTIr6LrSBDPfco2qeJcG', 'admin', '', '', 'admin', 'Hoạt động'),
 (6, 'test1', '$2y$10$ZMDgTStATFuefjdIMeNU8eKr/UdMX2AL7OC4ZsAwAqIKElm9J/cvG', 'test', '12333333333333', NULL, 'user', 'Hoạt động');
 
@@ -304,7 +304,7 @@ CREATE TABLE IF NOT EXISTS `phancong` (
   KEY `FK_PC_NguoiDung` (`IDNguoidung`),
   KEY `FK_PC_KhuDat` (`IDKhudat`),
   KEY `FK_PC_MuaVu` (`IDMuavu`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `phancong`
@@ -313,7 +313,8 @@ CREATE TABLE IF NOT EXISTS `phancong` (
 INSERT INTO `phancong` (`IDPhanCong`, `IDNguoidung`, `IDKhudat`, `IDMuavu`, `NhiemVu`, `NgayPhanCong`, `TrangThai`) VALUES
 (3, 6, 2, NULL, '123', '2025-12-25', 'Chưa thực hiện'),
 (4, 3, 2, NULL, '12333', '2025-12-25', 'Chưa thực hiện'),
-(6, 3, NULL, 13, '333333333', '2025-12-25', 'Chưa thực hiện');
+(6, 3, NULL, 13, '333333333', '2025-12-25', 'Chưa thực hiện'),
+(7, 6, 2, NULL, '123', '2025-12-26', 'Chưa thực hiện');
 
 -- --------------------------------------------------------
 
@@ -334,7 +335,7 @@ CREATE TABLE IF NOT EXISTS `phieunhapnongsan` (
   PRIMARY KEY (`IDPhieunhapns`),
   KEY `FK_PNNS_NongTrai` (`IDNongtrai`),
   KEY `FK_PNNS_NongSan` (`IDNongsan`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `phieunhapnongsan`
@@ -351,7 +352,9 @@ INSERT INTO `phieunhapnongsan` (`IDPhieunhapns`, `ngaynhap`, `IDNguoidung`, `IDN
 (9, '2025-12-23', 1, 7, 2, '123', 123.00, 'Thu hoạch từ mùa vụ #10. 333'),
 (10, '2025-12-23', 1, 5, 2, '123', 123.00, 'Thu hoạch từ mùa vụ #5. 123'),
 (12, '2025-12-25', 1, 5, 2, 'Loại 2', 1233.00, 'Thu hoạch từ mùa vụ #12. 4'),
-(13, '2025-12-25', 1, 5, 2, '33', 122.00, 'Thu hoạch từ mùa vụ #12. 33');
+(13, '2025-12-25', 1, 5, 2, '33', 122.00, 'Thu hoạch từ mùa vụ #12. 33'),
+(14, '2025-12-26', 1, 5, 3, 'Hàng xô', 55555.00, 'Thu hoạch từ mùa vụ #14. 55555'),
+(15, '2025-12-26', 1, 5, 2, '4', 123.00, 'Thu hoạch từ mùa vụ #11. 4');
 
 -- --------------------------------------------------------
 
@@ -406,7 +409,7 @@ CREATE TABLE IF NOT EXISTS `phieuthuhoach` (
   KEY `FK_PTH_NguoiDung` (`IDnguoidung`),
   KEY `FK_PTH_MuaVu` (`IDMuavu`),
   KEY `FK_PTH_NongSan` (`IDNongsan`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `phieuthuhoach`
@@ -422,9 +425,7 @@ INSERT INTO `phieuthuhoach` (`IDPhieuthuhoach`, `ngaythuhoach`, `IDnguoidung`, `
 (10, '2025-12-23', 1, 9, 2, 666.00, 'Hàng xô', '12'),
 (11, '2025-12-23', 1, 10, 2, 123.00, '123', '333'),
 (12, '2025-12-23', 1, 5, 2, 123.00, '123', '123'),
-(13, '2025-12-25', 1, 12, 2, 123.00, 'Loại 2', '123'),
-(14, '2025-12-25', 1, 12, 2, 1233.00, 'Loại 2', '4'),
-(15, '2025-12-25', 1, 12, 2, 122.00, '33', '33');
+(17, '2025-12-26', 1, 11, 2, 123.00, '4', '4');
 
 -- --------------------------------------------------------
 

@@ -299,8 +299,15 @@ if ($currentFarmID) {
     <?php elseif ($tab === 'lichsuxuat'): 
         $lichSuXuat = Kho_NongSanDao::getLichSuXuatHang($pdo, $currentFarmID);
     ?>
-        <div class="toolbar"><h3 style="color: var(--main);">Nhật Ký Xuất Hàng</h3></div>
-        <table class="farm-table">
+        <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="color: var(--main); margin: 0;">Nhật Ký Xuất Hàng</h3>
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" id="searchXuat" class="search-input" onkeyup="searchTable('searchXuat', 'tableXuat')" placeholder="Tìm lịch sử xuất...">
+            </div>
+        </div>
+        
+        <table class="farm-table" id="tableXuat">
             <thead>
                 <tr>
                     <th>Ngày xuất</th>
@@ -350,8 +357,15 @@ if ($currentFarmID) {
     <?php elseif ($tab === 'lichsunhap'): 
         $lichSuNhap = Kho_NongSanDao::getLichSuNhapHang($pdo, $currentFarmID);
     ?>
-        <div class="toolbar"><h3 style="color: var(--main);">Nhật Ký Nhập Kho</h3></div>
-        <table class="farm-table">
+        <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="color: var(--main); margin: 0;">Nhật Ký Nhập Kho</h3>
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" id="searchNhap" class="search-input" onkeyup="searchTable('searchNhap', 'tableNhap')" placeholder="Tìm lịch sử nhập...">
+            </div>
+        </div>
+
+        <table class="farm-table" id="tableNhap">
             <thead>
                 <tr>
                     <th>Ngày nhập</th>

@@ -130,12 +130,12 @@ function getVatTuInfo($id, $all) {
         <?php endif; ?>
     
     <?php elseif ($tab === 'danhmuc'): ?>
-        <div class="toolbar" style="text-align: right; display: flex; justify-content: space-between; align-items: center;">
+        <div class="toolbar">
              <div class="view-mode-group">
                 <button type="button" class="btn-mode" id="btn-card" onclick="switchView('card')"><i class="fa-solid fa-border-all"></i></button>
                 <button type="button" class="btn-mode active" id="btn-table" onclick="switchView('table')"><i class="fa-solid fa-list"></i></button>
             </div>
-            <div class="search-wrapper" style="margin-left:auto; margin-right:15px;">
+            <div class="search-wrapper" style="margin-right:15px;">
                 <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
                 <input type="text" class="search-input" onkeyup="globalSearch(this)" placeholder="Tìm vật tư...">
             </div>
@@ -217,86 +217,98 @@ function getVatTuInfo($id, $all) {
         require_once __DIR__ . '/../../../../app/daos/VatTuDao.php';
         $lichSuNhap = VatTuDao::getLichSuNhap($pdo, $currentFarmID);
     ?>
-        <h3>Lịch sử Nhập Vật Tư</h3>
+        <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3>Lịch sử Nhập Vật Tư</h3>
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" id="searchVtNhap" class="search-input" onkeyup="searchTable('searchVtNhap', 'tableVtNhap')" placeholder="Tìm phiếu nhập...">
+            </div>
+        </div>
 
-            <table class="farm-table">
+        <table class="farm-table" id="tableVtNhap">
+            <thead>
+                <tr>
+                    <th>Ngày</th>
+                    <th>Vật tư</th>
+                    <th>Số lượng</th>
+                    <th>Đơn giá</th>
+                    <th>Tổng chi</th>
+                    <th>Ghi chú</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($lichSuNhap as $p): ?>
+                <tr>
+                    <td><?= date('d/m/Y', strtotime($p->ngaynhap)) ?></td>
+                    <td><?= htmlspecialchars($p->ten_vattu) ?></td>
+                    <td><?= number_format($p->soluong, 1) ?> <?= $p->donvi_tinh ?></td>
+                    <td><?= number_format($p->dongia) ?></td>
+                    <td style="color:red; font-weight:bold"><?= number_format($p->tongtien) ?></td>
+                    <td><?= htmlspecialchars($p->ghichu) ?></td>
+                    <td>
+                        <form method="POST" action="" 
+                            onsubmit="showGlobalConfirm(event, 'Xóa phiếu nhập này sẽ:\n- TRỪ <?= number_format($p->soluong, 1) ?> <?= $p->donvi_tinh ?> trong kho vật tư.\n- Hủy chi phí <?= number_format($p->tongtien) ?>đ bên tài chính.\n\nBạn chắc chắn muốn tiếp tục?')">
+                            
+                            <input type="hidden" name="action" value="delete_phieunhap">
+                            <input type="hidden" name="id" value="<?= $p->IDPhieunhapvt ?>">
+                            <button class="btn-delete"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+            <?php elseif ($tab === 'lichsuxuat'): 
+        require_once __DIR__ . '/../../../../app/daos/VatTuDao.php';
+        $lichSuXuat = VatTuDao::getLichSuXuat($pdo, $currentFarmID);
+    ?>
+        <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3>Lịch sử Xuất Kho (Sử dụng)</h3>
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" id="searchVtXuat" class="search-input" onkeyup="searchTable('searchVtXuat', 'tableVtXuat')" placeholder="Tìm phiếu xuất...">
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="farm-table" id="tableVtXuat">
                 <thead>
                     <tr>
-                        <th>Ngày</th>
+                        <th>Ngày xuất</th>
                         <th>Vật tư</th>
-                        <th>Số lượng</th>
-                        <th>Đơn giá</th>
-                        <th>Tổng chi</th>
-                        <th>Ghi chú</th>
-                        <th></th>
+                        <th>Số lượng xuất</th>
+                        <th>Ghi chú / Mục đích</th>
+                        <th style="width: 100px; text-align: center;">Hành động</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($lichSuNhap as $p): ?>
-                    <tr>
-                        <td><?= date('d/m/Y', strtotime($p->ngaynhap)) ?></td>
-                        <td><?= htmlspecialchars($p->ten_vattu) ?></td>
-                        <td><?= number_format($p->soluong, 1) ?> <?= $p->donvi_tinh ?></td>
-                        <td><?= number_format($p->dongia) ?></td>
-                        <td style="color:red; font-weight:bold"><?= number_format($p->tongtien) ?></td>
-                        <td><?= htmlspecialchars($p->ghichu) ?></td>
-                        <td>
-                            <form method="POST" action="" 
-                                onsubmit="showGlobalConfirm(event, 'Xóa phiếu nhập này sẽ:\n- TRỪ <?= number_format($p->soluong, 1) ?> <?= $p->donvi_tinh ?> trong kho vật tư.\n- Hủy chi phí <?= number_format($p->tongtien) ?>đ bên tài chính.\n\nBạn chắc chắn muốn tiếp tục?')">
-                                
-                                <input type="hidden" name="action" value="delete_phieunhap">
-                                <input type="hidden" name="id" value="<?= $p->IDPhieunhapvt ?>">
-                                <button class="btn-delete"><i class="fas fa-trash"></i></button>
-                            </form>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
+                    <?php if (empty($lichSuXuat)): ?>
+                        <tr><td colspan="5" style="text-align:center; padding: 20px;">Chưa có dữ liệu xuất kho.</td></tr>
+                    <?php else: ?>
+                        <?php foreach ($lichSuXuat as $x): ?>
+                        <tr>
+                            <td><?= date('d/m/Y', strtotime($x->ngayxuat)) ?></td>
+                            <td><?= htmlspecialchars($x->ten_vattu) ?></td>
+                            <td style="color: #d9534f; font-weight:bold;">
+                                - <?= number_format($x->soluong, 1) ?> <?= $x->donvi_tinh ?>
+                            </td>
+                            <td><?= htmlspecialchars($x->ghichu) ?></td>
+                            <td style="text-align: center;">
+                                <form method="POST" action="" 
+                                    onsubmit="showGlobalConfirm(event, 'Hoàn tác phiếu xuất này sẽ:\n- CỘNG LẠI <?= number_format($x->soluong, 1) ?> <?= $x->donvi_tinh ?> vào kho.\n\nBạn chắc chắn muốn hoàn tác (xóa phiếu xuất)?')">
+                                    
+                                    <input type="hidden" name="action" value="delete_phieuxuat">
+                                    <input type="hidden" name="id" value="<?= $x->IDPhieuxuatvt ?>">
+                                    <button class="btn-delete" title="Hoàn tác / Xóa phiếu"><i class="fas fa-undo"></i> Hoàn tác</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
-            <?php elseif ($tab === 'lichsuxuat'): 
-                require_once __DIR__ . '/../../../../app/daos/VatTuDao.php';
-                $lichSuXuat = VatTuDao::getLichSuXuat($pdo, $currentFarmID);
-            ?>
-                <h3>Lịch sử Xuất Kho (Sử dụng)</h3>
-
-                <div style="overflow-x:auto;">
-                    <table class="farm-table">
-                        <thead>
-                            <tr>
-                                <th>Ngày xuất</th>
-                                <th>Vật tư</th>
-                                <th>Số lượng xuất</th>
-                                <th>Ghi chú / Mục đích</th>
-                                <th style="width: 100px; text-align: center;">Hành động</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (empty($lichSuXuat)): ?>
-                                <tr><td colspan="5" style="text-align:center; padding: 20px;">Chưa có dữ liệu xuất kho.</td></tr>
-                            <?php else: ?>
-                                <?php foreach ($lichSuXuat as $x): ?>
-                                <tr>
-                                    <td><?= date('d/m/Y', strtotime($x->ngayxuat)) ?></td>
-                                    <td><?= htmlspecialchars($x->ten_vattu) ?></td>
-                                    <td style="color: #d9534f; font-weight:bold;">
-                                        - <?= number_format($x->soluong, 1) ?> <?= $x->donvi_tinh ?>
-                                    </td>
-                                    <td><?= htmlspecialchars($x->ghichu) ?></td>
-                                    <td style="text-align: center;">
-                                        <form method="POST" action="" 
-                                            onsubmit="showGlobalConfirm(event, 'Hoàn tác phiếu xuất này sẽ:\n- CỘNG LẠI <?= number_format($x->soluong, 1) ?> <?= $x->donvi_tinh ?> vào kho.\n\nBạn chắc chắn muốn hoàn tác (xóa phiếu xuất)?')">
-                                            
-                                            <input type="hidden" name="action" value="delete_phieuxuat">
-                                            <input type="hidden" name="id" value="<?= $x->IDPhieuxuatvt ?>">
-                                            <button class="btn-delete" title="Hoàn tác / Xóa phiếu"><i class="fas fa-undo"></i> Hoàn tác</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
+        </div>
     <?php endif; ?>
 
     <div id="modal-nhap" class="overlay-css">
@@ -316,8 +328,8 @@ function getVatTuInfo($id, $all) {
                         </div>
                     </div>
                     <label>Chi tiết hàng hóa:</label>
-                    <div id="list-nhap-vattu" class="w-100">
-                        <div class="item-row mb-10 pb-10" style="border-bottom: 1px dashed #ddd; margin-bottom:10px; padding-bottom: 10px">
+                    <div id="list-nhap-vattu">
+                        <div class="item-row" style="border-bottom: 1px dashed #ddd; margin-bottom:10px; padding-bottom: 10px">
                             
                             <div style="display:flex; gap:10px; margin-bottom:10px; align-items:center;">
                                 <select name="id_vattu[]" required class="form-input-full" style="flex:1;">
@@ -489,7 +501,55 @@ function getVatTuInfo($id, $all) {
     </div>
 </div>
 
+
+
+<div id="modal-global-confirm" class="overlay-css">
+    <div class="popup" style="max-width: 450px;">
+        <div class="popup-header">
+            <h3 style="color: #dc3545; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-exclamation-triangle"></i> Xác nhận hành động
+            </h3>
+            <span class="close" onclick="closeGlobalConfirm()">&times;</span>
+        </div>
+        <div class="popup-content">
+            <p id="global-confirm-msg" style="font-size: 1rem; color: #555; white-space: pre-line; line-height: 1.5;"></p>
+            
+            <div class="form-actions-btn">
+                <button type="button" class="btn-cancel" onclick="closeGlobalConfirm()">Hủy bỏ</button>
+                <button type="button" class="btn-delete-confirm" onclick="submitGlobalForm()">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
+    // Biến lưu trữ form đang cần submit
+    let formToSubmit = null;
+
+    // Hàm gọi khi nhấn nút Xóa
+    function showGlobalConfirm(event, message) {
+        event.preventDefault(); // Ngăn form submit ngay lập tức
+        formToSubmit = event.target; // Lưu lại form đó
+        
+        // Gán nội dung thông báo vào modal
+        document.getElementById('global-confirm-msg').innerText = message;
+        
+        // Hiển thị modal
+        document.getElementById('modal-global-confirm').classList.add('show');
+    }
+
+    // Hàm gọi khi nhấn "Đồng ý" trong modal
+    function submitGlobalForm() {
+        if (formToSubmit) {
+            formToSubmit.submit(); // Submit form gốc
+        }
+    }
+
+    // Hàm đóng modal
+    function closeGlobalConfirm() {
+        document.getElementById('modal-global-confirm').classList.remove('show');
+        formToSubmit = null;
+    }
     // Switch View
     function switchView(mode) {
         const cardView = document.getElementById('view-card');
@@ -574,55 +634,5 @@ function getVatTuInfo($id, $all) {
         } else {
             hint.innerText = '';
         }
-    }
-</script>
-
-
-<div id="modal-global-confirm" class="overlay-css">
-    <div class="popup" style="max-width: 450px;">
-        <div class="popup-header">
-            <h3 style="color: #dc3545; display: flex; align-items: center; gap: 10px;">
-                <i class="fas fa-exclamation-triangle"></i> Xác nhận hành động
-            </h3>
-            <span class="close" onclick="closeGlobalConfirm()">&times;</span>
-        </div>
-        <div class="popup-content">
-            <p id="global-confirm-msg" style="font-size: 1rem; color: #555; white-space: pre-line; line-height: 1.5;"></p>
-            
-            <div class="form-actions-btn">
-                <button type="button" class="btn-cancel" onclick="closeGlobalConfirm()">Hủy bỏ</button>
-                <button type="button" class="btn-delete-confirm" onclick="submitGlobalForm()">Đồng ý</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-    // Biến lưu trữ form đang cần submit
-    let formToSubmit = null;
-
-    // Hàm gọi khi nhấn nút Xóa
-    function showGlobalConfirm(event, message) {
-        event.preventDefault(); // Ngăn form submit ngay lập tức
-        formToSubmit = event.target; // Lưu lại form đó
-        
-        // Gán nội dung thông báo vào modal
-        document.getElementById('global-confirm-msg').innerText = message;
-        
-        // Hiển thị modal
-        document.getElementById('modal-global-confirm').classList.add('show');
-    }
-
-    // Hàm gọi khi nhấn "Đồng ý" trong modal
-    function submitGlobalForm() {
-        if (formToSubmit) {
-            formToSubmit.submit(); // Submit form gốc
-        }
-    }
-
-    // Hàm đóng modal
-    function closeGlobalConfirm() {
-        document.getElementById('modal-global-confirm').classList.remove('show');
-        formToSubmit = null;
     }
 </script>

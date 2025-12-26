@@ -1,11 +1,5 @@
 <?php
 require_once __DIR__ . '/../components/header.php';
-
-require_once __DIR__ . '/../../app/controllers/AuthController.php';
-if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST)){
-    $authController = new AuthController($pdo);
-    $authController->login();
-}
 ?>
     <main>
         <div id="sign-in">

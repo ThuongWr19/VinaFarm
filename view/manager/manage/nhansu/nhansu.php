@@ -31,35 +31,6 @@ foreach ($listNhanVien as $nv) {
 }
 ?>
 
-<style>
-    .view-mode-group { display: flex; gap: 5px; background: #fff; padding: 4px; border-radius: 6px; border: 1px solid #ddd; margin-right: 15px; }
-    .btn-mode { background: transparent; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; color: #666; font-size: 1rem; transition: all 0.2s; }
-    .btn-mode:hover { background: #f0f0f0; color: var(--main); }
-    .btn-mode.active { background: var(--main); color: #fff; }
-    
-    /* Style cho vùng checkbox */
-    .farm-checkbox-list {
-        border: 1px solid #ddd;
-        border-radius: 4px;
-        padding: 10px;
-        max-height: 150px;
-        overflow-y: auto;
-        background: #f9f9f9;
-    }
-    .farm-checkbox-item {
-        display: flex;
-        align-items: center;
-        margin-bottom: 6px;
-        padding: 4px;
-        background: #fff;
-        border-radius: 4px;
-        border: 1px solid #eee;
-    }
-    .farm-checkbox-item:hover { background: #eef; }
-    .farm-checkbox-item input { margin-right: 8px; width: 16px; height: 16px; cursor: pointer;}
-    .farm-checkbox-item label { cursor: pointer; margin: 0; font-weight: normal; font-size: 0.95rem;}
-</style>
-
 <div id="manage-area-page">
     <?php display_flash_message(); ?>
     
@@ -107,31 +78,31 @@ foreach ($listNhanVien as $nv) {
                                 <i class="fa-solid fa-user"></i>
                             </div>
                             <b class="clickable-name" onclick='showDetail("Thông tin Nhân viên", {
-                                "Họ và tên": "<?= e($nv["hoten"]) ?>",
-                                "Tên đăng nhập": "<?= e($nv["Tendangnhap"]) ?>",
-                                "Số điện thoại": "<?= $nv["sodienthoai"] ?>",
-                                "Vai trò": "<?= ucfirst($role) ?>",
-                                "Trạng thái": "<?= $nv["trangthai"] ?>"
+                                "Họ và tên": "<?php echo e($nv["hoten"]) ?>",
+                                "Tên đăng nhập": "<?php echo e($nv["Tendangnhap"]) ?>",
+                                "Số điện thoại": "<?php echo $nv["sodienthoai"] ?>",
+                                "Vai trò": "<?php echo ucfirst($role) ?>",
+                                "Trạng thái": "<?php echo $nv["trangthai"] ?>"
                             })'>
-                                <?= e($nv['hoten']) ?>
+                                <?php echo e($nv['hoten']) ?>
                             </b>
                         </div>
                     </td>
-                    <td style="padding:12px;"><?= e($nv['Tendangnhap']) ?></td>
-                    <td style="padding:12px;"><?= $nv['sodienthoai'] ?></td>
-                    <td style="padding:12px;"><small class="status-badge badge <?= $nv['trangthai'] == 'Hoạt động' ? 'badge-green' : 'badge-red' ?>"><?= $nv['trangthai'] ?></small></td>
-                    <td style="padding:12px;"><?= ucfirst($role) ?></td>
+                    <td style="padding:12px;"><?php echo e($nv['Tendangnhap']) ?></td>
+                    <td style="padding:12px;"><?php echo $nv['sodienthoai'] ?></td>
+                    <td style="padding:12px;"><small class="status-badge badge <?php echo $nv['trangthai'] == 'Hoạt động' ? 'badge-green' : 'badge-red' ?>"><?php echo $nv['trangthai'] ?></small></td>
+                    <td style="padding:12px;"><?php echo ucfirst($role) ?></td>
                     <td style="padding:12px; text-align:center;">
                         <button type="button" class="button btn-edit" title="Sửa & Phân công" 
-                            onclick='openEditUser("<?= $uid ?>", "<?= e($nv['hoten']) ?>", "<?= $nv['sodienthoai'] ?>", "<?= $role ?>", "<?= $nv['trangthai'] ?>", <?= $userFarmsJson ?>)'>
+                            onclick='openEditUser("<?php echo $uid ?>", "<?php echo e($nv['hoten']) ?>", "<?php echo $nv['sodienthoai'] ?>", "<?php echo $role ?>", "<?php echo $nv['trangthai'] ?>", <?php echo $userFarmsJson ?>)'>
                             <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button type="button" class="button btn-delete" title="Đổi mật khẩu" onclick="openPassModal('<?= $uid ?>', '<?= e($nv['Tendangnhap']) ?>')">
+                        <button type="button" class="button btn-delete" title="Đổi mật khẩu" onclick="openPassModal('<?php echo $uid ?>', '<?php echo e($nv['Tendangnhap']) ?>')">
                             <i class="fa-solid fa-key"></i>
                         </button>
                     </td>
                     <td style="padding:12px; text-align:center;">
-                        <button class="btn-edit button" style="background:#e3f2fd; color:#1976D2; border:none;" onclick="showTasks(<?= $uid ?>, '<?= e($nv['hoten']) ?>')">
+                        <button class="btn-edit button" style="background:#e3f2fd; color:#1976D2; border:none;" onclick="showTasks(<?php echo $uid ?>, '<?php echo e($nv['hoten']) ?>')">
                             <i class="fa-solid fa-list-check"></i> Chi tiết
                         </button>
                     </td>
@@ -153,35 +124,35 @@ foreach ($listNhanVien as $nv) {
             </div>
             <div class="card-info">
                 <h4 class="card-name clickable-name" onclick='showDetail("Thông tin Nhân viên", {
-                    "Họ và tên": "<?= e($nv["hoten"]) ?>",
-                    "Tên đăng nhập": "<?= e($nv["Tendangnhap"]) ?>",
-                    "Số điện thoại": "<?= $nv["sodienthoai"] ?>",
-                    "Vai trò": "<?= ucfirst($role) ?>",
-                    "Trạng thái": "<?= $nv["trangthai"] ?>"
+                    "Họ và tên": "<?php echo e($nv["hoten"]) ?>",
+                    "Tên đăng nhập": "<?php echo e($nv["Tendangnhap"]) ?>",
+                    "Số điện thoại": "<?php echo $nv["sodienthoai"] ?>",
+                    "Vai trò": "<?php echo ucfirst($role) ?>",
+                    "Trạng thái": "<?php echo $nv["trangthai"] ?>"
                 })'>
-                    <?= e($nv['hoten']) ?>
+                    <?php echo e($nv['hoten']) ?>
                 </h4>
-                <p style="font-size:0.9rem; color:#666;">@<?= e($nv['Tendangnhap']) ?></p>
+                <p style="font-size:0.9rem; color:#666;">@<?php echo e($nv['Tendangnhap']) ?></p>
                 <p class="card-detail">
-                     <span><i class="fa-solid fa-phone"></i> <?= $nv['sodienthoai'] ?></span>
-                     <span><i class="fa-solid fa-id-badge"></i> <?= ucfirst($role) ?></span>
+                     <span><i class="fa-solid fa-phone"></i> <?php echo $nv['sodienthoai'] ?></span>
+                     <span><i class="fa-solid fa-id-badge"></i> <?php echo ucfirst($role) ?></span>
                 </p>
             </div>
             <div class="card-footer">
-                <span class="status-badge badge <?= $nv['trangthai'] == 'Hoạt động' ? 'badge-green' : 'badge-red' ?>">
-                    <?= $nv['trangthai'] ?>
+                <span class="status-badge badge <?php echo $nv['trangthai'] == 'Hoạt động' ? 'badge-green' : 'badge-red' ?>">
+                    <?php echo $nv['trangthai'] ?>
                 </span>
                 <div class="card-actions">
                      <button type="button" class="button btn-edit" title="Sửa thông tin" 
-                            onclick='openEditUser("<?= $uid ?>", "<?= e($nv['hoten']) ?>", "<?= $nv['sodienthoai'] ?>", "<?= $role ?>", "<?= $nv['trangthai'] ?>", <?= $userFarmsJson ?>)'>
+                            onclick='openEditUser("<?php echo $uid ?>", "<?php echo e($nv['hoten']) ?>", "<?php echo $nv['sodienthoai'] ?>", "<?php echo $role ?>", "<?php echo $nv['trangthai'] ?>", <?php echo $userFarmsJson ?>)'>
                             <i class="fa-solid fa-pen"></i>
                     </button>
                     <button type="button" class="button btn-delete" title="Đổi mật khẩu" 
-                            onclick="openPassModal('<?= $uid ?>', '<?= e($nv['Tendangnhap']) ?>')">
+                            onclick="openPassModal('<?php echo $uid ?>', '<?php echo e($nv['Tendangnhap']) ?>')">
                             <i class="fa-solid fa-key"></i>
                     </button>
                     <?php if($role !== 'chủ'): ?>
-                    <button class="btn-edit button" style="background:#e3f2fd; color:#1976D2; border:none;" onclick="showTasks(<?= $uid ?>, '<?= e($nv['hoten']) ?>')">
+                    <button class="btn-edit button" style="background:#e3f2fd; color:#1976D2; border:none;" onclick="showTasks(<?php echo $uid ?>, '<?php echo e($nv['hoten']) ?>')">
                             <i class="fa-solid fa-list-check"></i>
                     </button>
                     <?php endif; ?>
@@ -221,10 +192,10 @@ foreach ($listNhanVien as $nv) {
                             if ($farm->UserRole !== 'chủ') continue;
                         ?>
                         <div class="farm-checkbox-item">
-                            <input type="checkbox" name="farm_ids[]" value="<?= $farm->IDNongTrai ?>" 
-                                   id="add_farm_<?= $farm->IDNongTrai ?>" 
-                                   <?= $farm->IDNongTrai == $currentFarmID ? 'checked' : '' ?>>
-                            <label for="add_farm_<?= $farm->IDNongTrai ?>"><?= e($farm->TenNongTrai) ?></label>
+                            <input type="checkbox" name="farm_ids[]" value="<?php echo $farm->IDNongTrai ?>" 
+                                   id="add_farm_<?php echo $farm->IDNongTrai ?>" 
+                                   <?php echo $farm->IDNongTrai == $currentFarmID ? 'checked' : '' ?>>
+                            <label for="add_farm_<?php echo $farm->IDNongTrai ?>"><?php echo e($farm->TenNongTrai) ?></label>
                         </div>
                         <?php endforeach; ?>
                     </div>
@@ -265,10 +236,10 @@ foreach ($listNhanVien as $nv) {
                         ?>
                         <div class="farm-checkbox-item">
                             <input type="checkbox" name="farm_ids[]" 
-                                   value="<?= $farm->IDNongTrai ?>" 
+                                   value="<?php echo $farm->IDNongTrai ?>" 
                                    class="edit-farm-checkbox"
-                                   id="edit_farm_<?= $farm->IDNongTrai ?>">
-                            <label for="edit_farm_<?= $farm->IDNongTrai ?>"><?= e($farm->TenNongTrai) ?></label>
+                                   id="edit_farm_<?php echo $farm->IDNongTrai ?>">
+                            <label for="edit_farm_<?php echo $farm->IDNongTrai ?>"><?php echo e($farm->TenNongTrai) ?></label>
                         </div>
                         <?php endforeach; ?>
                     </div>
@@ -358,7 +329,7 @@ foreach ($listNhanVien as $nv) {
                             </div>
                             <div style="flex:1;">
                                 <label>Ngày thực hiện</label>
-                                <input type="date" name="ngay_phan_cong" value="<?= date('Y-m-d') ?>" required style="width:100%; padding:8px;">
+                                <input type="date" name="ngay_phan_cong" value="<?php echo date('Y-m-d') ?>" required style="width:100%; padding:8px;">
                             </div>
                         </div>
 
@@ -367,7 +338,7 @@ foreach ($listNhanVien as $nv) {
                             <select id="selectKhuDat" onchange="updateDoiTuongId(this)" style="width:100%; padding:8px;">
                                 <option value="">-- Chọn khu đất --</option>
                                 <?php if (!empty($listKhuDat)): foreach($listKhuDat as $kd): ?>
-                                    <option value="<?= $kd->IDKhudat ?>"><?= $kd->tenkhudat ?></option>
+                                    <option value="<?php echo $kd->IDKhudat ?>"><?php echo $kd->tenkhudat ?></option>
                                 <?php endforeach; endif; ?>
                             </select>
                         </div>
@@ -377,7 +348,7 @@ foreach ($listNhanVien as $nv) {
                             <select id="selectMuaVu" onchange="updateDoiTuongId(this)" style="width:100%; padding:8px;">
                                 <option value="">-- Chọn mùa vụ --</option>
                                 <?php if (!empty($listMuaVu)): foreach($listMuaVu as $mv): ?>
-                                    <option value="<?= $mv->IDMuavu ?>"><?= $mv->tenmuavu ?></option>
+                                    <option value="<?php echo $mv->IDMuavu ?>"><?php echo $mv->tenmuavu ?></option>
                                 <?php endforeach; endif; ?>
                             </select>
                         </div>
@@ -400,8 +371,38 @@ foreach ($listNhanVien as $nv) {
     </form>
 </div>
 
+<style>
+    .view-mode-group { display: flex; gap: 5px; background: #fff; padding: 4px; border-radius: 6px; border: 1px solid #ddd; margin-right: 15px; }
+    .btn-mode { background: transparent; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; color: #666; font-size: 1rem; transition: all 0.2s; }
+    .btn-mode:hover { background: #f0f0f0; color: var(--main); }
+    .btn-mode.active { background: var(--main); color: #fff; }
+    .task_table_body {
+        margin: 10px 0px;
+    }
+    /* Style cho vùng checkbox */
+    .farm-checkbox-list {
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 10px;
+        max-height: 150px;
+        overflow-y: auto;
+        background: #f9f9f9;
+    }
+    .farm-checkbox-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 6px;
+        padding: 4px;
+        background: #fff;
+        border-radius: 4px;
+        border: 1px solid #eee;
+    }
+    .farm-checkbox-item:hover { background: #eef; }
+    .farm-checkbox-item input { margin-right: 8px; width: 16px; height: 16px; cursor: pointer;}
+    .farm-checkbox-item label { cursor: pointer; margin: 0; font-weight: normal; font-size: 0.95rem;}
+</style>
 <script>
-    const tasksData = <?= json_encode($tasksData) ?>;
+    const tasksData = <?php echo json_encode($tasksData) ?>;
 
     // Logic Toggle view
     function switchView(mode) {
@@ -461,12 +462,12 @@ foreach ($listNhanVien as $nv) {
                 let badge = t.IDKhudat ? '<span class="status-badge maintenance">Đất</span>' : (t.IDMuavu ? '<span class="status-badge active">Vụ</span>' : 'Khác');
                 let target = t.tenkhudat || t.tenmuavu || '---';
                 let tr = document.createElement('tr');
-                tr.innerHTML = `<td style="padding:10px;">${badge}</td>
+                tr.innerHTML = `<td style="padding:15px;">${badge}</td>
                                 <td style="padding:10px;"><b>${target}</b></td>
                                 <td style="padding:10px;">${t.NhiemVu}</td>
                                 <td style="padding:10px;">${t.NgayPhanCong}</td>
                                 <td style="padding:10px; text-align:center;">
-                                    <button type="button" onclick="deleteTask(${t.IDPhanCong})" style="color:red; border:none; cursor:pointer;"><i class="fa-solid fa-trash-can"></i></button>
+                                    <button type="button" onclick="deleteTask(${t.IDPhanCong})" class="button btn-delete"><i class="fa-solid fa-trash-can"></i></button>
                                 </td>`;
                 tbody.appendChild(tr);
             });
