@@ -113,7 +113,7 @@ header {
   backdrop-filter: blur(9.5px);
   -webkit-backdrop-filter: blur(9.5px);
   width: 74%;
-  z-index: 1;
+  z-index: 999;
 }
 
 header #nav {
@@ -163,24 +163,36 @@ header #nav #right a:hover {
   text-decoration: none;
 }
 
-/* =============================== MAIN LAYOUT ================================= */
+/* =============================== MAIN LAYOUT =================================
 main {
   margin: auto;
 }
 
 main #introduce {
-  margin-bottom: 15rem;
-  margin-top: 8rem;
+  margin: 0 auto;
+  margin-bottom: 20rem;
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 70%;
+  gap: 40px;
+  text-align: center;
+  position: relative;
 }
 
-main #introduce,
+
 main #tinhnang #chung {
   display: flex;
   justify-content: space-evenly;
   flex-wrap: wrap;
 }
 
-main #introduce #text,
+main #introduce #text {
+  width: 100%;
+  z-index: 1;
+}
+
 main #tinhnang #chung #text {
   width: 30%;
   min-width: 300px;
@@ -191,10 +203,33 @@ main #tinhnang #chung #text h1 {
   text-transform: uppercase;
   margin-bottom: 15px;
   font-weight: 900;
-  font-size: 2.8rem;
+  font-size: 2.6rem;
 }
 
-main #introduce #img img,
+main #introduce #text h1 {
+  margin-top: 3rem;
+  font-size: 3rem;
+  color: var(--text-light);
+}
+
+main #introduce #text p {
+  color: var(--text-light);
+  font-size: var(--font-size-h1);
+}
+
+main #introduce #img img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 70vw;
+  height: 500px;
+  object-fit: cover;
+  border-radius: 10px;
+  -webkit-box-shadow: 11px 5px 20px -3px #000000;
+  box-shadow: 10px 5px 20px -3px #000000;
+  transition: all ease 0.3s;
+}
+
 main #tinhnang #chung #img img {
   width: 100%;
   max-width: 400px;
@@ -224,6 +259,209 @@ main #tinhnang #chung {
 
 main #tinhnang #chung:nth-child(even) {
   flex-direction: row-reverse;
+} */
+/* =============================== LANDING PAGE (NEW DESIGN) ================================= */
+main.landing-page {
+  width: 100%;
+  margin: 0;
+}
+
+/* Hero Section */
+.hero-section {
+  position: relative;
+  width: 100%;
+  height: 85vh;
+  /* Chiều cao bao phủ gần hết màn hình */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin-top: -80px;
+  /* Kéo lên đè header nếu header trong suốt */
+  padding-top: 80px;
+}
+
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  /* Lớp phủ tối để chữ dễ đọc */
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  color: var(--text-light);
+  max-width: 800px;
+  padding: 0 20px;
+  animation: fadeInUp 1s ease-out;
+}
+
+.hero-content h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 20px;
+  color: var(--text-light);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hero-content h1 span {
+  color: var(--warning);
+}
+
+.hero-content p {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  margin-bottom: 40px;
+  color: #f0f0f0;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.btn-cta {
+  display: inline-block;
+  padding: 15px 40px;
+  background-color: var(--warning);
+  color: var(--dark);
+  font-weight: bold;
+  font-size: 1.1rem;
+  border-radius: 50px;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+}
+
+.btn-cta:hover {
+  background-color: #ffca2c;
+  transform: translateY(-3px);
+  color: var(--dark);
+  box-shadow: 0 6px 20px rgba(255, 193, 7, 0.6);
+}
+
+/* Features Section */
+.features-section {
+  padding: 80px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.section-header h2 {
+  font-size: 2.5rem;
+  color: var(--main);
+  text-transform: uppercase;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.section-header p {
+  color: var(--sub);
+  font-size: 1.1rem;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+  justify-content: center;
+}
+
+.feature-card {
+  background: #fff;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid #eee;
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+}
+
+.feature-img {
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+}
+
+.feature-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.feature-card:hover .feature-img img {
+  transform: scale(1.1);
+}
+
+.feature-info {
+  padding: 25px;
+  text-align: center;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-info h3 {
+  font-size: 1.3rem;
+  margin-bottom: 15px;
+  color: var(--main);
+}
+
+.feature-info p {
+  font-size: 0.95rem;
+  color: #666;
+  line-height: 1.6;
+}
+
+/* Animation Keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive adjustments for Landing Page */
+@media screen and (max-width: 768px) {
+  .hero-section {
+    height: 70vh;
+    margin-top: 0;
+    /* Reset margin trên mobile vì header thay đổi */
+    padding-top: 0;
+  }
+
+  .hero-content h1 {
+    font-size: 2rem;
+  }
+
+  .features-section {
+    padding: 40px 15px;
+  }
+
+  .section-header h2 {
+    font-size: 2rem;
+  }
 }
 
 /* =============================== AUTH (Sign In/Up) ================================= */
@@ -320,6 +558,32 @@ main #sign-in #more a,
 main #sign-up #more a {
   color: var(--main);
   font-weight: bold;
+}
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 40px !important;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 10px;
+  cursor: pointer;
+  color: var(--main);
+  font-size: 1rem;
+  z-index: 10;
+  user-select: none;
+}
+
+.toggle-password:hover {
+  color: var(--sub);
 }
 
 /* =============================== MANAGER PAGE LAYOUT ================================= */

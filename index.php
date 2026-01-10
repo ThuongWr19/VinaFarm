@@ -122,12 +122,14 @@ switch($action){
         break;
 
     case 'admin':
-        require_once __DIR__ . '/view/admin/users.php';
-        break;
+            require_once __DIR__ . '/view/admin/users.php';
+            break;
     case 'home':
     case '':
-    default:
         require_once __DIR__ . '/view/home.php';
+        break;
+    default:
+        require_once __DIR__ . '/view/components/404.php';
         break;
 }
 

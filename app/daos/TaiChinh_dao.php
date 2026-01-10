@@ -17,18 +17,16 @@ class TaiChinhDao {
     return $stmt->execute([$id, $nongtraiid]);
   }
 
-  // --- HÀM MỚI: Xóa dòng tài chính dựa trên thuộc tính (Dùng khi xóa phiếu xuất kho) ---
   public static function deleteByAttributes($pdo, $idnongtrai, $sotien, $ngaylap, $lydoLike) {
-    $sql = "DELETE FROM taichinh 
-            WHERE idnongtrai = ? 
-            AND sotien = ? 
-            AND ngaylap = ? 
-            AND lydo LIKE ? 
-            LIMIT 1";
+    $sql = "delete from taichinh 
+            where idnongtrai = ? 
+            and sotien = ? 
+            and ngaylap = ? 
+            and lydo like ? 
+            limit 1";
     $stmt = $pdo->prepare($sql);
     return $stmt->execute([$idnongtrai, $sotien, $ngaylap, "%$lydoLike%"]);
   }
-  // -----------------------------------------------------------------------------------
 
   public static function update($pdo, $id, $ngaylap, $loaiphieu, $phanloai, $sotien, $lydo, $nguoi_lien_quan, $idnongtrai) {
     $sql = "update taichinh set ngaylap=?, loaiphieu=?, phanloai=?, sotien=?, lydo=?, nguoi_lien_quan=? 
@@ -43,19 +41,33 @@ class TaiChinhDao {
     return $stmt->fetch(PDO::FETCH_OBJ);
   }
 
-  public static function getDuLieuTaiChinh($pdo, $farmid) {
-    if (!$farmid)
-      return [];
-
-    $sql = "select idphieu as id, ngaylap as ngay, sotien, lydo, loaiphieu, 
-                       phanloai, nguoi_lien_quan
-                from taichinh 
-                where idnongtrai = ?
-                order by ngay desc";
-
+  public static function getPhieuByLydo($pdo, $farmId, $lydoLike) {
+    $sql = "select * from taichinh where idnongtrai = ? and lydo like ? limit 1";
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([$farmid]);
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $stmt->execute([$farmId, "%$lydoLike%"]);
+    return $stmt->fetch(PDO::FETCH_OBJ);
+  }
+
+  public static function getDuLieuTaiChinh($pdo, $farmid, $keyword = '') {
+      if (!$farmid) return [];
+
+      $sql = "select idphieu as id, ngaylap as ngay, sotien, lydo, loaiphieu, 
+                    phanloai, nguoi_lien_quan
+              from taichinh 
+              where idnongtrai = ?";
+      
+      $params = [$farmid];
+      if (!empty($keyword)) {
+          $sql .= " and (lydo like ? or phanloai like ? or nguoi_lien_quan like ?)";
+          $params[] = "%$keyword%";
+          $params[] = "%$keyword%";
+          $params[] = "%$keyword%";
+      }
+      
+      $sql .= " order by ngay desc";
+      $stmt = $pdo->prepare($sql);
+      $stmt->execute($params);
+      return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
   public static function thongKe6Thang($pdo, $nongtraiid, $loai) {

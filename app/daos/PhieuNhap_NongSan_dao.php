@@ -1,8 +1,8 @@
 <?php
 class PhieuNhapNongSanDao {
     public static function create($pdo, $data) {
-        $sql = "INSERT INTO phieunhapnongsan (ngaynhap, IDNguoidung, IDNongtrai, IDNongsan, loai, soluong, ghichu) 
-                VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $sql = "insert into phieunhapnongsan (ngaynhap, IDNguoidung, IDNongtrai, IDNongsan, loai, soluong, ghichu) 
+                values (?, ?, ?, ?, ?, ?, ?)";
         $stmt = $pdo->prepare($sql);
         return $stmt->execute([
             $data['ngaynhap'],

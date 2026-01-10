@@ -17,22 +17,17 @@ class AuthController {
             $user = NguoiDungDao::getByUsername($this->pdo, $username);
             
             if ($user && $user->verifyPassword($password)) {
-                
                 if ($user->trangThai === 'Bị khóa') {
                     set_flash_message('error', 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.');
                     redirect('/login');
                     return;
                 }
-                // --- KẾT THÚC ĐOẠN CODE THÊM MỚI ---
-
                 $_SESSION['user_id'] = $user->IDNguoiDung;
                 $_SESSION['username'] = $user->TenDangNhap;
                 $_SESSION['role'] = $user->VaiTro;
                 
-                if($user->VaiTro == 'admin')
-                    redirect('/admin/users'); 
-                else
-                    redirect('/manager/nongtrai');
+                if($user->VaiTro == 'admin') redirect('/admin/users'); 
+                else redirect('/manager/nongtrai');
             } else {
                 set_flash_message('error', 'Sai tên đăng nhập hoặc mật khẩu.');
                 redirect('/login');
@@ -51,6 +46,20 @@ class AuthController {
                 set_flash_message('error', 'Vui lòng điền đầy đủ thông tin.');
                 redirect('/register');
             }
+            
+            if (strlen($password) < 8) {
+                set_flash_message('error', 'Mật khẩu phải có ít nhất 8 ký tự.');
+                redirect('/register');
+            }
+
+            if (!preg_match('/[A-Z]/', $password) || 
+                !preg_match('/[0-9]/', $password) || 
+                !preg_match('/[\W_]/', $password)) {
+                set_flash_message('error', 'Mật khẩu quá yếu. Cần có ít nhất 1 chữ hoa, 1 số và 1 ký tự đặc biệt.');
+                redirect('/register');
+            }
+            
+
             if ($password !== $password_confirm) {
                 set_flash_message('error', 'Mật khẩu nhập lại không khớp.');
                 redirect('/register');
@@ -63,7 +72,7 @@ class AuthController {
             }
 
             $hashed_password = password_hash($password, PASSWORD_BCRYPT);
-            $success = NguoiDungDao::create($this->pdo, $username,$hashed_password, $fullname);
+            $success = NguoiDungDao::create($this->pdo, $username, $hashed_password, $fullname); //
 
             if ($success) {
                 set_flash_message('success', 'Đăng ký thành công! Vui lòng đăng nhập.');
@@ -103,8 +112,8 @@ class AuthController {
                     redirect('/manager/profile');
                 }
 
-                if (strlen($new_password) < 6) {
-                    set_flash_message('error', 'Mật khẩu mới phải có ít nhất 6 ký tự.');
+                if (strlen($new_password) < 8 || !preg_match('/[A-Z]/', $new_password) || !preg_match('/[0-9]/', $new_password)) {
+                    set_flash_message('error', 'Mật khẩu mới không đủ mạnh (Cần 8 ký tự, có chữ hoa và số).');
                     redirect('/manager/profile');
                 }
 
@@ -116,7 +125,7 @@ class AuthController {
             redirect('/manager/profile');
         }
     }
-
+    
     public function logout() {
         session_unset();
         session_destroy();

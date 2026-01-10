@@ -21,7 +21,8 @@ function redirect($path){
 }
 
 function e($string) {
-    return htmlspecialchars($string, ENT_QUOTES, 'UTF-8');
+    // Ép kiểu (string) để chuyển null thành chuỗi rỗng '' tránh lỗi Deprecated
+    return htmlspecialchars((string)$string, ENT_QUOTES, 'UTF-8');
 }
 
 function set_flash_message($type, $message){

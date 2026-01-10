@@ -24,7 +24,7 @@
             </button>
             <?php if(empty($farmList)): ?>
                 <div>
-                    <a href="<?php echo BASE_PATH; ?>/manager/nongtrai?tab=farm-lists">Xem danh sách nông trại</a>
+                    <a href="<?php echo BASE_PATH; ?>/manager/nongtrai?tab=list">Xem danh sách nông trại</a>
                 </div>
             <?php else:?>
                 <form class="farm-dropdown" method="POST" action="">
@@ -61,26 +61,27 @@
                 require_once __DIR__ . '/profile/profile.php';
                 break;
             case 'khudat':
-                require_once __DIR__ . '/manage/khudat/khudat.php';
+                require_once __DIR__ . '/manage/khudat/index.php';
                 break;
             case 'muavu':
-                require_once __DIR__ . '/manage/muavu/muavu.php';
+                require_once __DIR__ . '/manage/muavu/index.php';
                 break;
             case 'vattu':
-                require_once __DIR__ . '/manage/vattu/vattu.php';
+                require_once __DIR__ . '/manage/vattu/index.php';
                 break;
             case 'kho':
-                require_once __DIR__ . '/manage/khonongsan/kho.php';
+                require_once __DIR__ . '/manage/nongsan/index.php';
                 break;
             case 'taichinh':
-                require_once __DIR__ . '/manage/taichinh/taichinh.php';
+                require_once __DIR__ . '/manage/taichinh/index.php';
                 break;
             case 'nhansu':
-                require_once __DIR__ . '/manage/nhansu/nhansu.php';
+                require_once __DIR__ . '/manage/nhansu/index.php';
                 break;
+            
             case '':
             case 'nongtrai':
-                require_once __DIR__ . '/manage/farm/farm.php';
+                require_once __DIR__ . '/manage/farm/index.php';
                 break;
             default:
                 require_once __DIR__ . '/../components/404.php';
@@ -133,83 +134,6 @@ function showDetail(title, dataObj) {
 
 function closeDetailModal() {
     document.getElementById('modal-global-detail').classList.remove('show');
-}
-function globalSearch(inputElement) {
-
-    const filter = inputElement.value.toUpperCase();
-    
-    // 1. Tìm trong các BẢNG (Table)
-    // Loại bỏ kiểm tra offsetParent để tìm kiếm được cả trong các tab đang ẩn (giữ đồng bộ khi chuyển tab)
-    const tables = document.querySelectorAll('table');
-    tables.forEach(table => {
-        const rows = table.getElementsByTagName("tr");
-        for (let i = 0; i < rows.length; i++) {
-            // Bỏ qua dòng tiêu đề
-            if (rows[i].parentNode.tagName === 'THEAD' || rows[i].getElementsByTagName('th').length > 0) {
-                continue;
-            }
-            
-            const txtValue = rows[i].textContent || rows[i].innerText;
-            if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                rows[i].style.display = "";
-            } else {
-                rows[i].style.display = "none";
-            }
-        }
-    });
-
-    // 2. Tìm trong các THẺ (Card) - ĐÃ SỬA LỖI
-    // Tìm tất cả card kể cả những cái đang bị ẩn do lần tìm kiếm trước
-    const cards = document.querySelectorAll('.card');
-    cards.forEach(card => {
-        const txtValue = card.textContent || card.innerText;
-        if (txtValue.toUpperCase().indexOf(filter) > -1) {
-            // Nếu khớp từ khóa -> Hiển thị lại (xóa style display:none inline)
-            card.style.display = "";
-        } else {
-            // Nếu không khớp -> Ẩn đi
-            card.style.display = "none";
-        }
-    });
-}
-
-function searchTable(inputId, tableId) {
-    // Lấy giá trị từ ô input
-    var input = document.getElementById(inputId);
-    var filter = input.value.toUpperCase();
-    
-    // Lấy bảng và các dòng
-    var table = document.getElementById(tableId);
-    var tr = table.getElementsByTagName("tr");
-
-    // Duyệt qua từng dòng
-    for (var i = 0; i < tr.length; i++) {
-        // Bỏ qua dòng tiêu đề (thường nằm trong thẻ thead hoặc có th)
-        if (tr[i].getElementsByTagName("th").length > 0) {
-            continue;
-        }
-
-        var td = tr[i].getElementsByTagName("td");
-        var found = false;
-        
-        // Duyệt qua từng cột trong dòng
-        for (var j = 0; j < td.length; j++) {
-            if (td[j]) {
-                var txtValue = td[j].textContent || td[j].innerText;
-                if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                    found = true;
-                    break; // Tìm thấy từ khóa trong dòng này thì dừng kiểm tra cột khác
-                }
-            }
-        }
-        
-        // Ẩn/Hiện dòng
-        if (found) {
-            tr[i].style.display = "";
-        } else {
-            tr[i].style.display = "none";
-        }
-    }
 }
 
 const sidebar = document.getElementById('sidebar');

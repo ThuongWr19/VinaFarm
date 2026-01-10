@@ -16,57 +16,49 @@ class NhanSuController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $action = $_POST['action'];
 
-            // --- 1. TẠO TÀI KHOẢN NHÂN VIÊN (Hỗ trợ nhiều nông trại) ---
-            if ($action == 'add_user') {
-                $username = trim($_POST['username']);
-                $password = $_POST['password'];
-                $hoten = $_POST['hoten'];
-                $sdt = $_POST['sodienthoai'];
-                $role = $_POST['role_nongtrai'];
-                
-                // MỚI: Nhận mảng các ID nông trại được tick chọn
-                $selectedFarmIDs = $_POST['farm_ids'] ?? []; 
+            if ($action == "add_user") {
+                $username = $_POST["username"];
+                $password = $_POST["password"];
+                $hoten = $_POST["hoten"];
+                $sdt = $_POST["sodienthoai"];
+                $role = $_POST["role_nongtrai"];
+                $farmIds = $_POST["farm_ids"] ?? []; 
 
-                if (NguoiDungDao::getByUsername($this->pdo, $username)) {
-                    set_flash_message('error', 'Tên đăng nhập đã tồn tại!');
-                    redirect('/manager/nhansu');
-                    return;
-                }
+                $existingUser = NguoiDungDao::getByUsername($this->pdo, $username);
 
                 try {
                     $this->pdo->beginTransaction();
-                    $hashedPass = password_hash($password, PASSWORD_DEFAULT);
-                    
-                    // Tạo user
-                    $newUserId = NguoiDungDao::create($this->pdo, $username, $hashedPass, $hoten, $sdt, null, 'user');
-                    
+                    $newUserId = null;
+
+                    if ($existingUser) {
+                        $newUserId = $existingUser->IDNguoiDung;
+                        $msg = "Đã thêm lại nhân viên cũ $username vào nông trại!";
+                    } else {
+                        $passwordHash = password_hash($password, PASSWORD_BCRYPT);
+                        $newUserId = NguoiDungDao::create($this->pdo, $username, $passwordHash, $hoten, $sdt);
+                        $msg = "Đã tạo tài khoản nhân viên mới thành công!";
+                    }
+
                     if ($newUserId) {
-                        // Nếu có chọn nông trại, thêm vào từng cái
-                        if (!empty($selectedFarmIDs)) {
-                            foreach ($selectedFarmIDs as $farmId) {
-                                NguoiDungDao::addLinkNongTrai($this->pdo, $newUserId, $farmId, $role);
-                            }
-                        } else {
-                            // Nếu không chọn gì, mặc định thêm vào nông trại hiện tại
-                            if ($currentFarmID) {
-                                NguoiDungDao::addLinkNongTrai($this->pdo, $newUserId, $currentFarmID, $role);
+                        foreach ($farmIds as $fid) {
+                            if (!NguoiDungDao::checkUserInFarm($this->pdo, $newUserId, $fid)) {
+                                NguoiDungDao::addLinkNongTrai($this->pdo, $newUserId, $fid, $role);
                             }
                         }
                         
                         $this->pdo->commit();
-                        set_flash_message('success', 'Đã thêm nhân viên mới!');
+                        set_flash_message("success", $msg);
                     } else {
-                        $this->pdo->rollBack();
-                        set_flash_message('error', 'Lỗi khi tạo tài khoản.');
+                        throw new Exception("Không thể tạo hoặc lấy thông tin người dùng.");
                     }
+
                 } catch (Exception $e) {
                     $this->pdo->rollBack();
-                    set_flash_message('error', 'Lỗi hệ thống: ' . $e->getMessage());
+                    set_flash_message("error", "Lỗi: " . $e->getMessage());
                 }
                 redirect('/manager/nhansu');
             }
 
-            // --- 2. SỬA THÔNG TIN NHÂN VIÊN (Đồng bộ danh sách nông trại) ---
             elseif ($action == 'edit_user') {
                 $id = $_POST['user_id'];
                 $hoten = $_POST['hoten'];
@@ -74,38 +66,30 @@ class NhanSuController {
                 $role = $_POST['role_nongtrai'];
                 $trangthai = $_POST['trangthai'];
                 
-                // MỚI: Lấy danh sách ID nông trại từ form (checkbox)
                 $postedFarmIDs = $_POST['farm_ids'] ?? [];
 
                 try {
                     $this->pdo->beginTransaction();
                     
-                    // 1. Cập nhật thông tin cơ bản
                     NguoiDungDao::updateNV($this->pdo, $id, $hoten, $sdt, null, $trangthai);
 
-                    // 2. Xử lý logic đồng bộ nông trại
-                    // Lấy danh sách tất cả nông trại mà TÔI (người quản lý) sở hữu
                     require_once __DIR__ . '/../daos/NongTrai_dao.php';
                     $myUserId = $_SESSION['user_id'];
                     $myOwnedFarms = NongTraiDao::getAllByUserId($this->pdo, $myUserId);
 
                     foreach ($myOwnedFarms as $farm) {
-                        // Chỉ can thiệp vào nông trại mà mình làm CHỦ
                         if ($farm->UserRole === 'chủ') {
                             $fID = $farm->IDNongTrai;
-                            $isChecking = in_array($fID, $postedFarmIDs); // Người dùng có tick chọn farm này không?
-                            $isCurrentlyIn = NguoiDungDao::checkUserInFarm($this->pdo, $id, $fID); // User có đang ở farm này không?
+                            $isChecking = in_array($fID, $postedFarmIDs); 
+                            $isCurrentlyIn = NguoiDungDao::checkUserInFarm($this->pdo, $id, $fID); 
 
                             if ($isChecking && !$isCurrentlyIn) {
-                                // Tick chọn nhưng chưa có -> THÊM VÀO
                                 NguoiDungDao::addLinkNongTrai($this->pdo, $id, $fID, $role);
                             } 
                             elseif (!$isChecking && $isCurrentlyIn) {
-                                // Không tick nhưng đang có -> XÓA ĐI (Gỡ nhân viên khỏi farm)
                                 NguoiDungDao::removeLinkNongTrai($this->pdo, $id, $fID);
                             }
                             elseif ($isChecking && $isCurrentlyIn) {
-                                // Đang có và vẫn tick -> Cập nhật vai trò (nếu đổi vai trò)
                                 NguoiDungDao::updateFarmRole($this->pdo, $id, $fID, $role);
                             }
                         }
@@ -120,7 +104,6 @@ class NhanSuController {
                 redirect('/manager/nhansu');
             }
 
-            // --- 3. ĐỔI MẬT KHẨU NHÂN VIÊN ---
             elseif ($action == 'change_pass') {
                 $id = $_POST['user_id'];
                 $newPass = $_POST['new_password'];
@@ -138,9 +121,7 @@ class NhanSuController {
                 redirect('/manager/nhansu');
             }
 
-            // --- 4. CÁC LOGIC PHÂN CÔNG (Giữ nguyên) ---
             elseif ($action == 'add_task') {
-               // ... (Code phân công cũ giữ nguyên)
                 $nhanVienID = $_POST['nhan_vien_id'];
                 $ngayPC = $_POST['ngay_phan_cong'];
                 $nhiemVu = $_POST['nhiem_vu'];
@@ -156,6 +137,45 @@ class NhanSuController {
                 $taskID = $_POST['task_id'];
                 PhanCongDao::delete($this->pdo, $taskID);
                 set_flash_message('success', 'Đã xóa nhiệm vụ.');
+                redirect('/manager/nhansu');
+            }
+            elseif ($action == "delete_nhansu") {
+                $idNhanVien = $_POST["id_nhanvien"];
+                
+                $dangBan = MuaVuDao::countActiveByManager($this->pdo, $currentFarmID, $idNhanVien);
+
+                if ($dangBan > 0) {
+                    set_flash_message("warning", "Nhân viên này đang phụ trách $dangBan mùa vụ. Vui lòng bàn giao trước khi xóa!");
+                    $_SESSION['transfer_required_for'] = $idNhanVien; 
+                    redirect('/manager/nhansu');
+                } else {
+                    NguoiDungDao::removeUserFromFarm($this->pdo, $idNhanVien, $currentFarmID);
+                    set_flash_message("success", "Đã xóa nhân viên và thu hồi quyền truy cập.");
+                    redirect('/manager/nhansu');
+                }
+            }
+
+            elseif ($action == "transfer_and_delete") {
+                $idOld = $_POST["id_old"]; 
+                $idNew = $_POST["id_new"];
+
+                if ($idOld == $idNew) {
+                    set_flash_message("error", "Người nhận bàn giao phải khác người bị xóa.");
+                    redirect('/manager/nhansu');
+                }
+
+                try {
+                    $this->pdo->beginTransaction();
+
+                    MuaVuDao::transferResponsibility($this->pdo, $currentFarmID, $idOld, $idNew);
+                    NguoiDungDao::removeUserFromFarm($this->pdo, $idOld, $currentFarmID);
+                    
+                    $this->pdo->commit();
+                    set_flash_message("success", "Đã bàn giao công việc và xóa nhân viên thành công!");
+                } catch (Exception $e) {
+                    $this->pdo->rollBack();
+                    set_flash_message("error", "Lỗi hệ thống: " . $e->getMessage());
+                }
                 redirect('/manager/nhansu');
             }
         }

@@ -18,8 +18,16 @@ class KhuDatController {
 
             if ($action == "delete") {
                 $id = $_POST["id"];
-                KhuDatDao::delete($this->pdo, $id);
-                set_flash_message("success", "Đã xóa khu đất!");
+
+                try {
+                    KhuDatDao::delete($this->pdo, $id);
+                    
+                    set_flash_message("success", "Đã xóa khu đất thành công!");
+                } catch (Exception $e) {
+                    set_flash_message("error", "Lỗi: " . $e->getMessage());
+                }
+
+                redirect('/manager/khudat?tab=list');
             } 
             elseif ($action == "add") {
                 $tenKhuDat = $_POST["tenKhuDat"];

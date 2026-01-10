@@ -16,7 +16,6 @@ class TaiChinhController {
       $action = $_POST["action"];
       if (!$currentFarmID) redirect('/manager/taichinh');
 
-      // --- THÊM PHIẾU ---
       if ($action == "add_taichinh") {
         $phanLoai = $_POST["phan_loai"] ?? 'Khác';
         TaiChinhDao::create($this->pdo, $_POST["ngay_lap"], $_POST["loai_phieu"], $phanLoai, (float) $_POST["so_tien"], $_POST["ly_do"], $_POST["nguoi_lien_quan"], $currentFarmID, $userId);
@@ -26,13 +25,8 @@ class TaiChinhController {
 
       elseif ($action == "delete_phieu") {
         $phanLoai = $_POST["phan_loai"] ?? '';
-
-        // Danh sách các loại phiếu hệ thống (Liên quan đến Kho & Vật tư)
-        // Những phiếu này KHÔNG được xóa tại đây để tránh lệch kho
         $systemTypes = ['Bán nông sản', 'Nhập vật tư', 'Mua vật tư', 'Xuất vật tư']; 
 
-        // Nếu phiếu KHÔNG nằm trong danh sách cấm -> Cho phép xóa
-        // (Bao gồm 'Khác', 'Tiền điện', 'Tiền nước', 'Trả lương'...)
         if (!in_array($phanLoai, $systemTypes)) {
           try {
             TaiChinhDao::delete($this->pdo, $_POST["id"], $currentFarmID);
@@ -42,13 +36,11 @@ class TaiChinhController {
           }
         } 
         else {
-          // Nếu là phiếu hệ thống -> Chặn và hướng dẫn người dùng
           set_flash_message("error", "Không thể xóa phiếu hệ thống ($phanLoai) tại đây! Vui lòng vào menu Kho hoặc Vật tư để xóa phiếu gốc (Hệ thống sẽ tự động hoàn kho và hủy dòng tiền).");
         }
         redirect('/manager/taichinh');
       }
 
-      // --- SỬA PHIẾU ---
       elseif ($action == "edit_phieuthuchi") {
         $id = $_POST["id"];
         $loai = $_POST["loai_phieu"];

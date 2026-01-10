@@ -20,12 +20,16 @@ class MuaVuController {
 
             if ($action == "delete") {
                 $id = $_POST["id"];
-                $muaVu = MuaVuDao::getById($this->pdo, $id);
-                if ($muaVu && $muaVu->trangthai == 'Đang trồng') {
-                    KhuDatDao::updateTrangThai($this->pdo, $muaVu->IDKhudat, 'Sẵn sàng');
+
+                try {
+                    MuaVuDao::delete($this->pdo, $id);
+                    
+                    set_flash_message("success", "Đã xóa mùa vụ thành công!");
+                } catch (Exception $e) {
+                    set_flash_message("error", "Lỗi: " . $e->getMessage());
                 }
-                MuaVuDao::delete($this->pdo, $id);
-                set_flash_message("success", "Đã xóa mùa vụ!");
+
+                redirect('/manager/muavu?tab=muavu-lists');
             } 
             
             elseif ($action == "add") {
@@ -37,24 +41,18 @@ class MuaVuController {
                 $idNongSan = $_POST["id_nong_san"];
                 $trangThai = "Đang trồng";
 
-                $khuDat = KhuDatDao::getById($this->pdo, $idKhuDat);
-                if ($khuDat && $khuDat->trangThai == 'Đang canh tác') {
-                    set_flash_message("error", "Lỗi: Khu đất này đang bận!");
-                } else {
-                    try {
-                        $this->pdo->beginTransaction();
-                        MuaVuDao::create($this->pdo, $tenMuaVu, $ngayBatDau, $ngayDuKien, $trangThai, $slDuKien, 0, $idKhuDat, $idNongSan);
-                        KhuDatDao::updateTrangThai($this->pdo, $idKhuDat, 'Đang canh tác');
-                        $this->pdo->commit();
-                        set_flash_message("success", "Đã thêm mùa vụ mới!");
-                    } catch (Exception $e) {
-                        $this->pdo->rollBack();
-                        set_flash_message("error", "Lỗi: " . $e->getMessage());
-                    }
+                try {
+                    $this->pdo->beginTransaction();
+                    MuaVuDao::create($this->pdo, $tenMuaVu, $ngayBatDau, $ngayDuKien, $trangThai, $slDuKien, 0, $idKhuDat, $idNongSan);
+                    KhuDatDao::updateTrangThai($this->pdo, $idKhuDat, 'Đang canh tác');
+                    $this->pdo->commit();
+                    set_flash_message("success", "Đã thêm mùa vụ mới!");
+                } catch (Exception $e) {
+                    $this->pdo->rollBack();
+                    set_flash_message("error", "Lỗi: " . $e->getMessage());
                 }
             } 
 
-            // 3. SỬA MÙA VỤ
             elseif ($action == "edit") {
                 $id = $_POST["id"];
                 $tenMuaVu = $_POST["ten_mua_vu"];
@@ -69,7 +67,6 @@ class MuaVuController {
                     $this->pdo->beginTransaction();
                     MuaVuDao::update($this->pdo, $id, $tenMuaVu, $ngayBatDau, $ngayDuKien, $trangThaiMoi, $slDuKien, $slThucTe);
                     
-                    // Đồng bộ trạng thái đất
                     if ($muaVuCu) {
                         if ($muaVuCu->trangthai == 'Đang trồng' && ($trangThaiMoi != 'Đang trồng')) {
                             KhuDatDao::updateTrangThai($this->pdo, $muaVuCu->IDKhudat, 'Sẵn sàng');
@@ -85,23 +82,23 @@ class MuaVuController {
                 }
             }
 
-            // 4. THU HOẠCH (Quan trọng: Tạo phiếu nhập + Cộng kho)
             elseif ($action == "thu_hoach") {
                 $idMuaVu = $_POST["id_mua_vu"];
                 $idNongSan = $_POST["id_nong_san"];
                 $soLuong = (float)$_POST["so_luong_thu_hoach"];
                 $loai = $_POST["loai"]; 
                 $ghiChu = $_POST["ghi_chu"];
-                $ngayThuHoach = date('Y-m-d');
+                
+                $ngayThuHoach = !empty($_POST["ngay_thu_hoach"]) ? $_POST["ngay_thu_hoach"] : date('Y-m-d');
+                // -----------------------
+
                 $hoanTatVu = isset($_POST["hoan_tat_vu"]) ? true : false;
 
                 try {
                     $this->pdo->beginTransaction();
 
-                    // A. Tạo phiếu thu hoạch (Ghi nhận hoạt động sản xuất)
                     PhieuThuHoach_dao::create($this->pdo, $ngayThuHoach, $userId, $idMuaVu, $idNongSan, $soLuong, $loai, $ghiChu);
 
-                    // B. Tạo phiếu nhập kho (Ghi nhận nhập hàng vào kho)
                     $dataNhap = [
                         'ngaynhap' => $ngayThuHoach,
                         'idnguoidung' => $userId,
@@ -113,24 +110,25 @@ class MuaVuController {
                     ];
                     Kho_NongSanDao::createPhieuNhap($this->pdo, $dataNhap);
 
-                    // C. Cộng tồn kho thực tế
                     Kho_NongSanDao::importStock($this->pdo, $currentFarmID, $idNongSan, $loai, $soLuong, "Kho thu hoạch");
 
-                    // D. Cập nhật sản lượng thực tế vào Mùa vụ
                     $stmtUp = $this->pdo->prepare("UPDATE muavu SET sanluong_thucte = sanluong_thucte + ? WHERE IDMuavu = ?");
                     $stmtUp->execute([$soLuong, $idMuaVu]);
 
-                    // E. Nếu hoàn tất vụ -> Đổi trạng thái & Trả đất
                     if ($hoanTatVu) {
                         $this->pdo->prepare("UPDATE muavu SET trangthai = 'Đã thu hoạch' WHERE IDMuavu = ?")->execute([$idMuaVu]);
+                        
                         $muaVu = MuaVuDao::getById($this->pdo, $idMuaVu);
                         if ($muaVu) {
-                            KhuDatDao::updateTrangThai($this->pdo, $muaVu->IDKhudat, 'Sẵn sàng');
+                            $activeCount = MuaVuDao::countActiveSeasons($this->pdo, $muaVu->IDKhudat);
+                            if ($activeCount == 0) {
+                                KhuDatDao::updateTrangThai($this->pdo, $muaVu->IDKhudat, 'Sẵn sàng');
+                            }
                         }
                     }
 
                     $this->pdo->commit();
-                    set_flash_message("success", "Đã thu hoạch và nhập kho thành công " . number_format($soLuong) . "kg!");
+                    set_flash_message("success", "Đã thu hoạch ngày $ngayThuHoach và nhập kho thành công!");
 
                 } catch (Exception $e) {
                     $this->pdo->rollBack();

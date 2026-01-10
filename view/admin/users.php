@@ -28,11 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $newId = NguoiDungDao::create($pdo, $username, $password, $hoten, $sdt, $email, $role);
             if ($newId) {
+                // Cập nhật role nếu hàm create mặc định là user
                 $stmt = $pdo->prepare("UPDATE nguoidung SET Vaitro = ? WHERE IDNguoidung = ?");
                 $stmt->execute([$role, $newId]);
-                $_SESSION['success'] = "Đã thêm tài khoản mới!";
+                set_flash_message("success", "Đã thêm tài khoản mới!");
             } else {
-                $_SESSION['error'] = "Lỗi hệ thống, không thể tạo tài khoản.";
+                set_flash_message("error", "Lỗi hệ thống, không thể tạo tài khoản.");
             }
         }
     } 
@@ -50,16 +51,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $pdo->prepare("UPDATE nguoidung SET Vaitro = ? WHERE IDNguoidung = ?");
         $stmt->execute([$role, $uid]);
 
-        $_SESSION['success'] = "Cập nhật thông tin thành công!";
+        set_flash_message("success", "Cập nhật thông tin thành công!");
     }
-    // -- KHÓA TÀI KHOẢN (SOFT DELETE) --
+    // -- KHÓA TÀI KHOẢN --
+    elseif ($action === 'lock_user') {
+        $uid = $_POST['user_id'];
+        if ($uid == $currentUserId) {
+            set_flash_message("error", "Không thể khóa tài khoản đang đăng nhập!");
+        } else {
+            NguoiDungDao::lockUser($pdo, $uid);
+            set_flash_message("success", "Đã khóa tài khoản thành công!");
+        }
+    }
+    // -- MỞ KHÓA TÀI KHOẢN --
+    elseif ($action === 'unlock_user') {
+        $uid = $_POST['user_id'];
+        NguoiDungDao::unlockUser($pdo, $uid);
+        set_flash_message("success", "Đã mở khóa tài khoản thành công!");
+    }
+    // -- XÓA VĨNH VIỄN TÀI KHOẢN --
     elseif ($action === 'delete_user') {
         $uid = $_POST['user_id'];
         if ($uid == $currentUserId) {
-            $_SESSION['error'] = "Không thể khóa tài khoản đang đăng nhập!";
+            set_flash_message("error", "Không thể xóa tài khoản đang đăng nhập!");
         } else {
-            NguoiDungDao::lockUser($pdo, $uid);
-            $_SESSION['success'] = "Đã khóa tài khoản thành công!";
+            try {
+                NguoiDungDao::delete($pdo, $uid);
+        set_flash_message("success", "Đã XÓA VĨNH VIỄN tài khoản khỏi hệ thống!");
+            } catch (Exception $e) {
+                set_flash_message("error", $e->getMessage());
+            }
         }
     }
     // -- ĐỔI MẬT KHẨU --
@@ -67,14 +88,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $uid = $_POST['user_id'];
         $newPass = password_hash($_POST['new_password'], PASSWORD_DEFAULT);
         NguoiDungDao::changePassword($pdo, $uid, $newPass);
-        $_SESSION['success'] = "Đổi mật khẩu thành công!";
+        set_flash_message("success", "Đổi mật khẩu thành công!");
     }
 
     header("Location: " . $_SERVER['REQUEST_URI']);
     exit;
 }
 
-$listUsers = NguoiDungDao::getAll($pdo);
+$search = $_GET['search'] ?? '';
+$listUsers = NguoiDungDao::getAll($pdo, $search);
 ?>
 
 <div id="admin-users-page" style="padding: 20px; max-width: 1200px; margin: 0 auto;">
@@ -91,6 +113,14 @@ $listUsers = NguoiDungDao::getAll($pdo);
     </div>
     <div class="toolbar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
         <h3 style="color: var(--main);"><i class="fa-solid fa-users-gear"></i> Quản lý Hệ thống</h3>
+        
+        <div class="search-wrapper">
+            <form method="GET" action="">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" name="search" class="search-input" value="<?= htmlspecialchars($search) ?>" placeholder="Tìm User hệ thống... (Enter)">
+            </form>
+        </div>
+        
         <button class="btn-add-new" onclick="openModal('modal-add-user')">
             <i class="fa-solid fa-plus"></i> Thêm tài khoản
         </button>
@@ -105,7 +135,7 @@ $listUsers = NguoiDungDao::getAll($pdo);
                     <th style="padding:15px;">Thông tin cá nhân</th>
                     <th style="padding:15px;">Vai trò</th>
                     <th style="padding:15px;">Trạng thái</th>
-                    <th style="padding:15px; text-align:center;">Hành động</th>
+                    <th style="padding:15px; text-align:center; min-width: 180px;">Hành động</th>
                 </tr>
             </thead>
             <tbody>
@@ -151,13 +181,21 @@ $listUsers = NguoiDungDao::getAll($pdo);
                             <i class="fa-solid fa-key"></i>
                         </button>
                         
-                        <?php if(!$isMe && !$isLocked): ?>
-                            <button type="button" class="button btn-delete" title="Khóa tài khoản"
-                                onclick="openLockModal('<?= $u['IDNguoidung'] ?>', '<?= e($u['Tendangnhap']) ?>')">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        <?php elseif($isLocked): ?>
-                            <button type="button" class="button" disabled style="opacity:0.3; cursor:not-allowed;">
+                        <?php if(!$isMe): ?>
+                            <?php if($isLocked): ?>
+                                <button type="button" class="button" style="color:#2e7d32;" title="Mở khóa tài khoản"
+                                    onclick="openUnlockModal('<?= $u['IDNguoidung'] ?>', '<?= e($u['Tendangnhap']) ?>')">
+                                    <i class="fa-solid fa-lock-open"></i>
+                                </button>
+                            <?php else: ?>
+                                <button type="button" class="button" style="color:#f0ad4e;" title="Khóa tài khoản"
+                                    onclick="openLockModal('<?= $u['IDNguoidung'] ?>', '<?= e($u['Tendangnhap']) ?>')">
+                                    <i class="fa-solid fa-lock"></i>
+                                </button>
+                            <?php endif; ?>
+
+                            <button type="button" class="button btn-delete" title="Xóa VĨNH VIỄN"
+                                onclick="openDeleteModal('<?= $u['IDNguoidung'] ?>', '<?= e($u['Tendangnhap']) ?>')">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         <?php endif; ?>
@@ -301,19 +339,72 @@ $listUsers = NguoiDungDao::getAll($pdo);
             </div>
             <div class="popup-content">
                 <div style="text-align: center; margin-bottom: 20px;">
-                    <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: #f0ad4e; margin-bottom: 15px;"></i>
-                    <p>Bạn có chắc chắn muốn khóa tài khoản này?</p>
+                    <i class="fa-solid fa-lock" style="font-size: 3rem; color: #f0ad4e; margin-bottom: 15px;"></i>
+                    <p>Tạm thời khóa truy cập của tài khoản này?</p>
                     <p style="color: var(--main); font-weight: bold; font-size: 1.1rem; margin-top:5px;" id="lock_username_display"></p>
-                    <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">Người dùng sẽ không thể đăng nhập vào hệ thống sau khi bị khóa.</p>
                 </div>
                 
                 <form action="" method="POST">
-                    <input type="hidden" name="action" value="delete_user">
+                    <input type="hidden" name="action" value="lock_user">
                     <input type="hidden" name="user_id" id="lock_user_id">
 
                     <div class="form-actions-btn" style="justify-content: center;">
                         <button type="button" class="btn-cancel" onclick="closeModal('modal-lock-user')">Hủy bỏ</button>
-                        <button type="submit" class="btn-submit" style="background-color: #d9534f; border-color: #d43f3a;">Xác nhận Khóa</button>
+                        <button type="submit" class="btn-submit" style="background-color: #f0ad4e; border-color: #eea236;">Xác nhận Khóa</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-unlock-user" class="overlay-css">
+        <div class="popup">
+            <div class="popup-header">
+                <h3>Mở khóa tài khoản</h3>
+                <span class="close" onclick="closeModal('modal-unlock-user')">&times;</span>
+            </div>
+            <div class="popup-content">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <i class="fa-solid fa-lock-open" style="font-size: 3rem; color: #2e7d32; margin-bottom: 15px;"></i>
+                    <p>Khôi phục quyền truy cập cho tài khoản này?</p>
+                    <p style="color: var(--main); font-weight: bold; font-size: 1.1rem; margin-top:5px;" id="unlock_username_display"></p>
+                </div>
+                
+                <form action="" method="POST">
+                    <input type="hidden" name="action" value="unlock_user">
+                    <input type="hidden" name="user_id" id="unlock_user_id">
+
+                    <div class="form-actions-btn" style="justify-content: center;">
+                        <button type="button" class="btn-cancel" onclick="closeModal('modal-unlock-user')">Hủy bỏ</button>
+                        <button type="submit" class="btn-submit" style="background-color: #2e7d32; border-color: #2e7d32;">Mở khóa ngay</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-delete-user" class="overlay-css">
+        <div class="popup">
+            <div class="popup-header">
+                <h3 style="color: #d9534f;">Xóa tài khoản</h3>
+                <span class="close" onclick="closeModal('modal-delete-user')">&times;</span>
+            </div>
+            <div class="popup-content">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: #d9534f; margin-bottom: 15px;"></i>
+                    <p style="font-weight:bold; color:#333;">Hành động này không thể hoàn tác!</p>
+                    <p>Bạn có chắc chắn muốn xóa VĨNH VIỄN tài khoản:</p>
+                    <p style="color: var(--main); font-weight: bold; font-size: 1.2rem; margin-top:5px;" id="delete_username_display"></p>
+                    <small style="display:block; margin-top:10px; color:#666;">Dữ liệu sẽ bị xóa hoàn toàn khỏi cơ sở dữ liệu.</small>
+                </div>
+                
+                <form action="" method="POST">
+                    <input type="hidden" name="action" value="delete_user">
+                    <input type="hidden" name="user_id" id="delete_user_id">
+
+                    <div class="form-actions-btn" style="justify-content: center;">
+                        <button type="button" class="btn-cancel" onclick="closeModal('modal-delete-user')">Hủy bỏ</button>
+                        <button type="submit" class="btn-submit" style="background-color: #d9534f; border-color: #d43f3a;">XÓA VĨNH VIỄN</button>
                     </div>
                 </form>
             </div>
@@ -345,11 +436,25 @@ $listUsers = NguoiDungDao::getAll($pdo);
         openModal('modal-pass');
     }
 
-    // Mở modal khóa tài khoản (Thay thế confirm JS)
+    // Mở modal khóa tài khoản
     function openLockModal(id, username) {
         document.getElementById('lock_user_id').value = id;
         document.getElementById('lock_username_display').innerText = username;
         openModal('modal-lock-user');
+    }
+
+    // Mở modal MỞ khóa tài khoản
+    function openUnlockModal(id, username) {
+        document.getElementById('unlock_user_id').value = id;
+        document.getElementById('unlock_username_display').innerText = username;
+        openModal('modal-unlock-user');
+    }
+
+    // Mở modal XÓA tài khoản
+    function openDeleteModal(id, username) {
+        document.getElementById('delete_user_id').value = id;
+        document.getElementById('delete_username_display').innerText = username;
+        openModal('modal-delete-user');
     }
     
     // Đóng modal khi click ra ngoài

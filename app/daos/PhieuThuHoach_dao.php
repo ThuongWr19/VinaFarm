@@ -4,25 +4,34 @@ require_once __DIR__ . '/../models/PhieuThuHoach.php';
 class PhieuThuHoach_dao {
     
 
-    public static function getAllByNongTraiId($pdo, $farmId) {
-        $sql = "SELECT p.*, mv.tenmuavu, u.hoten as NguoiThuHoach, ns.tennongsan, ns.donvitinh
-                FROM phieuthuhoach p
-                JOIN muavu mv ON p.IDMuavu = mv.IDMuavu
-                JOIN khudat kd ON mv.IDKhudat = kd.IDKhudat
-                LEFT JOIN nguoidung u ON p.IDnguoidung = u.IDNguoidung
-                LEFT JOIN nongsan ns ON p.IDNongsan = ns.IDNongsan
-                WHERE kd.IDNongtrai = ?
-                ORDER BY p.ngaythuhoach DESC, p.IDPhieuthuhoach DESC";
+    public static function getAllByNongTraiId($pdo, $farmId, $keyword = '') {
+        $sql = "select p.*, mv.tenmuavu, u.hoten as NguoiThuHoach, ns.tennongsan, ns.donvitinh
+                from phieuthuhoach p
+                join muavu mv on p.IDMuavu = mv.IDMuavu
+                join khudat kd on mv.IDKhudat = kd.IDKhudat
+                left join nguoidung u on p.IDnguoidung = u.IDNguoidung
+                left join nongsan ns on p.IDNongsan = ns.IDNongsan
+                where kd.IDNongtrai = ?";
+                
+        $params = [$farmId];
+        if (!empty($keyword)) {
+            $sql .= " and (mv.tenmuavu like ? or ns.tennongsan like ? or u.hoten like ?)";
+            $params[] = "%$keyword%";
+            $params[] = "%$keyword%";
+            $params[] = "%$keyword%";
+        }
+
+        $sql .= " order by p.ngaythuhoach desc";
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$farmId]);
+        $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_OBJ);
     }
     public static function getHistoryByMuaVuId($pdo, $idMuavu) {
-        $sql = "SELECT p.*, u.hoten as NguoiThuHoach
-                FROM phieuthuhoach p
-                LEFT JOIN nguoidung u ON p.IDnguoidung = u.IDNguoidung
-                WHERE p.IDMuavu = ?
-                ORDER BY p.ngaythuhoach DESC, p.IDPhieuthuhoach DESC";
+        $sql = "select p.*, u.hoten as NguoiThuHoach
+                from phieuthuhoach p
+                left join nguoidung u on p.IDnguoidung = u.IDNguoidung
+                where p.IDMuavu = ?
+                order by p.ngaythuhoach desc, p.IDPhieuthuhoach desc";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$idMuavu]);
         return $stmt->fetchAll(PDO::FETCH_OBJ);
@@ -66,8 +75,8 @@ class PhieuThuHoach_dao {
 
     public static function create($pdo, $ngaythuhoach, $nguoiDungId, $muaVuId, $idNongSan, $soLuong, $loai, $ghichu)
     {
-        $sql = "INSERT INTO phieuthuhoach (ngaythuhoach, IDnguoidung, IDMuavu, IDNongsan, soluong, loai, ghichu) 
-                VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $sql = "insert into phieuthuhoach (ngaythuhoach, IDnguoidung, IDMuavu, IDNongsan, soluong, loai, ghichu) 
+                values (?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $pdo->prepare($sql);
         $success = $stmt->execute([$ngaythuhoach, $nguoiDungId, $muaVuId, $idNongSan, $soLuong, $loai, $ghichu]);

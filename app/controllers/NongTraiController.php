@@ -17,18 +17,20 @@ class FarmController {
             if ($action == "delete") {
                 $id = $_POST["id"];
                 
-                // 1. Thực hiện xóa trong DB
-                NongTraiDao::delete($this->pdo, $id);
+                try {
+                    NongTraiDao::delete($this->pdo, $id);
                 
-                // Nếu nông trại vừa xóa trùng với nông trại đang được chọn trong Session
-                if (isset($_SESSION['currentFarmID']) && $_SESSION['currentFarmID'] == $id) {
-                    unset($_SESSION['currentFarmID']); // Xóa khỏi session để tránh lỗi
-                }
+                    if (isset($_SESSION['currentFarmID']) && $_SESSION['currentFarmID'] == $id) {
+                        unset($_SESSION['currentFarmID']);
+                    }
 
-                set_flash_message("success", "Đã xóa thành công!");
+                    set_flash_message("success", "Đã xóa nông trại thành công!");
+
+                } catch (Exception $e) {
+                    set_flash_message("error", "Lỗi: " . $e->getMessage());
+                }
                 
-                // 3. Bắt buộc chuyển hướng về danh sách để làm mới dữ liệu
-                redirect('/manager/nongtrai?tab=farm-lists');
+                redirect('/manager/nongtrai?tab=list');
             }
             elseif ($action == "add") {
                 $owner_id = $_POST["owner_id"] ?? null;
@@ -92,7 +94,7 @@ class FarmController {
                 set_flash_message("success", "Đã sửa thành công!");
             }
             
-            redirect('/manager/nongtrai?tab=farm-lists');
+            redirect('/manager/nongtrai?tab=list');
         }
     }
 }

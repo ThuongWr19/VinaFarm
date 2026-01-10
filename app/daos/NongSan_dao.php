@@ -4,14 +4,18 @@ require_once __DIR__ . '/../models/NongSan.php';
 class NongSanDao{
     public static function getAll($pdo)
     {
-        // THÊM: WHERE trangthai = 'Hoạt động'
-        $stmt = $pdo->query("SELECT * FROM nongsan WHERE trangthai = 'Hoạt động'");
+        $sql = "select * from nongsan where trangthai = 'Hoạt động'";
+        $params = [];
+        if(!empty($keyword)) {
+            $sql .= " and (tennongsan like ?)";
+            $params[] = "%$keyword%";
+        }
+        $stmt = $pdo->query($sql);
         $results = [];
         while ($data = $stmt->fetch()) {
-            // ... (Phần map dữ liệu giữ nguyên như cũ) ...
             $results[] = new NongSan(
                 $data['IDNongsan'],
-                $data['tennongsan'], // Lưu ý kiểm tra đúng tên cột trong DB của bạn
+                $data['tennongsan'], 
                 $data['donvitinh'],
                 $data['mota'],
                 $data['anhdaidien_url']
@@ -22,7 +26,7 @@ class NongSanDao{
 
     public static function getById($pdo, $id)
     {
-        $stmt = $pdo->prepare('select * from nongsan WHERE IDNongsan = ?');
+        $stmt = $pdo->prepare('select * from nongsan where IDNongsan = ?');
         $stmt->execute([$id]);
         $data = $stmt->fetch();
 
@@ -54,8 +58,15 @@ class NongSanDao{
 
     public static function delete($pdo, $id)
     {
-        $stmt = $pdo->prepare("UPDATE nongsan SET trangthai = 'Ngưng hoạt động' WHERE IDNongsan = ?");
-        return $stmt->execute([$id]);
+        try {
+            $stmt = $pdo->prepare('delete from nongsan where IDNongsan = ?');
+            return $stmt->execute([$id]);
+        } catch (PDOException $e) {
+            if ($e->getCode() == '23000') {
+                throw new Exception("Không thể xóa nông sản này vì đang tồn kho hoặc đã có lịch sử giao dịch (Nhập, Xuất, Đơn hàng). Hãy chuyển trạng thái sang 'Ngưng hoạt động'!");
+            }
+            throw $e;
+        }
     }
 }
 ?>

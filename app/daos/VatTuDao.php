@@ -5,19 +5,19 @@ require_once __DIR__ . '/../../app/models/Kho_VatTu.php';
 
 class VatTuDao{
     
-    public static function getAll($pdo)
-    {
-        // THÊM: WHERE trangthai = 'Hoạt động'
-        $stmt = $pdo->query("SELECT * FROM vattu WHERE trangthai = 'Hoạt động'");
+    public static function getAll($pdo, $keyword = '') {
+        $sql = "select * from vattu where trangthai = 'Hoạt động'";
+        $params = [];
+        if (!empty($keyword)) {
+            $sql .= " and (ten_vattu like ? or mota like ?)";
+            $params[] = "%$keyword%";
+            $params[] = "%$keyword%";
+        }
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
         $results = [];
         while ($data = $stmt->fetch()) {
-            $results[] = new Vattu(
-                $data['IDVattu'],
-                $data['ten_vattu'],
-                $data['donvi_tinh'],
-                $data['mota'],
-                $data['anhdaidien_url']
-            );
+            $results[] = new Vattu($data['IDVattu'], $data['ten_vattu'], $data['donvi_tinh'], $data['mota'], $data['anhdaidien_url']);
         }
         return $results;
     }
@@ -54,62 +54,71 @@ class VatTuDao{
 
     public static function delete($pdo, $id)
     {
-        // 1. Tuyệt đối KHÔNG xóa kho, KHÔNG xóa phiếu nhập/xuất như code cũ
-        
-        // 2. Chỉ cập nhật trạng thái thành 'Ngưng hoạt động'
-        $stmt = $pdo->prepare("UPDATE vattu SET trangthai = 'Ngưng hoạt động' WHERE IDVattu = ?");
-        return $stmt->execute([$id]);
+        try {
+            $stmt = $pdo->prepare('delete from vattu where IDVattu = ?');
+            return $stmt->execute([$id]);
+        } catch (PDOException $e) {
+            if ($e->getCode() == '23000') {
+                throw new Exception("Không thể xóa vật tư này vì đang tồn kho hoặc đã có lịch sử nhập/xuất. Hãy chuyển trạng thái sang 'Ngưng hoạt động'!");
+            }
+            throw $e;
+        }
     }
-    // --- CÁC HÀM MỚI ---
 
-    public static function getLichSuNhap($pdo, $farmId) {
-        $sql = "SELECT p.*, v.ten_vattu, v.donvi_tinh 
-                FROM phieunhapvattu p
-                JOIN vattu v ON p.IDVattu = v.IDVattu
-                WHERE p.IDNongtrai = ? 
-                ORDER BY p.ngaynhap DESC";
+    public static function getLichSuNhap($pdo, $farmId, $keyword = '') {
+        $sql = "select p.*, v.ten_vattu, v.donvi_tinh 
+                from phieunhapvattu p
+                join vattu v on p.IDVattu = v.IDVattu
+                where p.IDNongtrai = ?";
+        $params = [$farmId];
+        if (!empty($keyword)) {
+            $sql .= " and (v.ten_vattu like ? or p.ghichu like ?)";
+            $params[] = "%$keyword%";
+            $params[] = "%$keyword%";
+        }
+        $sql .= " order by p.ngaynhap desc";
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$farmId]);
+        $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_OBJ);
     }
 
-    public static function getLichSuXuat($pdo, $farmId) {
-        // SỬA LỖI: Join qua bảng Muavu -> Khudat để lọc theo IDNongtrai
-        $sql = "SELECT p.*, v.ten_vattu, v.donvi_tinh 
-                FROM phieuxuatvattu p
-                JOIN vattu v ON p.IDVattu = v.IDVattu
-                JOIN muavu m ON p.IDMuavu = m.IDMuavu
-                JOIN khudat k ON m.IDKhudat = k.IDKhudat
-                WHERE k.IDNongtrai = ? 
-                ORDER BY p.ngayxuat DESC";
+    public static function getLichSuXuat($pdo, $farmId, $keyword = '') {
+        $sql = "select p.*, v.ten_vattu, v.donvi_tinh 
+                from phieuxuatvattu p
+                join vattu v on p.IDVattu = v.IDVattu
+                join muavu m on p.IDMuavu = m.IDMuavu
+                join khudat k on m.IDKhudat = k.IDKhudat
+                where k.IDNongtrai = ?";
+        $params = [$farmId];
+        if (!empty($keyword)) {
+            $sql .= " and (v.ten_vattu like ? or p.ghichu like ?)";
+            $params[] = "%$keyword%";
+            $params[] = "%$keyword%";
+        }
+        $sql .= " order by p.ngayxuat desc";
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$farmId]);
+        $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_OBJ);
     }
     
-    // Hàm lấy thông tin 1 phiếu xuất (dùng khi xóa)
     public static function getPhieuXuatById($pdo, $id) {
-        // SỬA LỖI: Join để lấy IDNongtrai phục vụ kiểm tra quyền trong Controller
-        $sql = "SELECT p.*, k.IDNongtrai 
-                FROM phieuxuatvattu p
-                LEFT JOIN muavu m ON p.IDMuavu = m.IDMuavu
-                LEFT JOIN khudat k ON m.IDKhudat = k.IDKhudat
-                WHERE p.IDPhieuxuatvt = ?";
+        $sql = "select p.*, k.IDNongtrai 
+                from phieuxuatvattu p
+                left join muavu m on p.IDMuavu = m.IDMuavu
+                left join khudat k on m.IDKhudat = k.IDKhudat
+                where p.IDPhieuxuatvt = ?";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$id]);
         return $stmt->fetch(PDO::FETCH_OBJ);
     }
 
-    // Hàm tạo phiếu xuất
     public static function createPhieuXuat($pdo, $data) {
-        // SỬA LỖI: Bỏ cột idnongtrai trong câu lệnh INSERT
-        $sql = "INSERT INTO phieuxuatvattu (ngayxuat, idnguoidung, idvattu, soluong, ghichu, idmuavu) 
-                VALUES (?, ?, ?, ?, ?, ?)";
+        $sql = "insert into phieuxuatvattu (ngayxuat, idnguoidung, idvattu, soluong, ghichu, idmuavu) 
+                values (?, ?, ?, ?, ?, ?)";
         $stmt = $pdo->prepare($sql);
         return $stmt->execute([
             $data['ngayxuat'], 
             $data['idnguoidung'], 
-            // $data['idnongtrai'], // Bỏ dòng này
             $data['idvattu'], 
             $data['soluong'], 
             $data['ghichu'],
@@ -117,9 +126,8 @@ class VatTuDao{
         ]);
     }
     
-    // Hàm xóa phiếu xuất
     public static function deletePhieuXuat($pdo, $id) {
-        $stmt = $pdo->prepare("DELETE FROM phieuxuatvattu WHERE IDPhieuxuatvt = ?");
+        $stmt = $pdo->prepare("delete from phieuxuatvattu where IDPhieuxuatvt = ?");
         return $stmt->execute([$id]);
     }
 }
